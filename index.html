@@ -38,7 +38,6 @@
   </div>
 
   <script>
-    // Remember the API key on your phone
     const keyInput = document.getElementById('geminiKey');
     if (localStorage.getItem('gemini_key')) {
       keyInput.value = localStorage.getItem('gemini_key');
@@ -50,7 +49,7 @@
     let base64Image = null;
 
     function previewImage() {
-      const file = document.getElementById('chartInput').document ? null : document.getElementById('chartInput').files[0];
+      const file = document.getElementById('chartInput').files[0];
       if (!file) return;
 
       document.getElementById('uploadText').innerText = "✓ Screenshot Loaded: " + file.name;
@@ -69,7 +68,7 @@
       const resultBox = document.getElementById('resultBox');
 
       if (!apiKey) {
-        alert("Please paste your free Google AI Studio key first!");
+        alert("Please paste your Google AI Studio key first!");
         return;
       }
       if (!base64Image) {
@@ -77,7 +76,28 @@
         return;
       }
 
-      resultBox.innerHTML = "<span class='status'>Analyzing chart candles, trends, and support/resistance...</span>";
+      resultBox.innerHTML = "<span class='status'>Connecting to Google AI and selecting active model...</span>";
+
+      // Automatically finds the active model on your key (gemini-2.5-flash or gemini-2.0-flash)
+      let activeModel = "models/gemini-2.5-flash";
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+        const listData = await listRes.json();
+        if (listData.models && listData.models.length > 0) {
+          const found = listData.models.find(m => 
+            m.supportedGenerationMethods && 
+            m.supportedGenerationMethods.includes("generateContent") && 
+            m.name.includes("flash")
+          );
+          if (found) {
+            activeModel = found.name;
+          }
+        }
+      } catch (e) {
+        console.log("Using default model", e);
+      }
+
+      resultBox.innerHTML = `<span class='status'>Analyzing chart with ${activeModel}...</span>`;
 
       const promptText = `
 You are an expert forex & synthetic index trader. Analyze this chart screenshot thoroughly:
@@ -91,7 +111,7 @@ Format your answer clearly with bullet points and bold headers.
       `;
 
       try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${activeModel}:generateContent?key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -120,7 +140,7 @@ Format your answer clearly with bullet points and bold headers.
         resultBox.innerText = analysis;
 
       } catch (err) {
-        resultBox.innerHTML = `<span style="color:#f87171;">Failed to connect. Check internet and API key.</span>`;
+        resultBox.innerHTML = `<span style="color:#f87171;">Failed to connect. Check internet connection.</span>`;
       }
     }
   </script>
