@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chart Scanner</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b132b; color: #f8fafc; padding: 20px; text-align: center; }
+    .card { background: #1c2541; border-radius: 14px; padding: 20px; max-width: 420px; margin: 0 auto; box-shadow: 0 8px 16px rgba(0,0,0,0.4); }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #3a506b; box-sizing: border-box; font-size: 16px; }
+    input { background: #0b132b; color: white; }
+    button { background: #4895ef; color: white; font-weight: bold; border: none; cursor: pointer; }
+    button:active { background: #3f37c9; }
+    .file-upload { background: #0b132b; border: 2px dashed #4895ef; padding: 20px; border-radius: 8px; cursor: pointer; margin: 10px 0; }
+    #preview { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
+    #resultBox { margin-top: 15px; padding: 15px; border-radius: 8px; background: #0b132b; font-size: 14px; text-align: left; line-height: 1.6; white-space: pre-wrap; }
+    .status { color: #4cc9f0; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>📸 AI Chart Scanner</h2>
+
+    <label>Google AI Studio API Key:</label>
+    <input type="password" id="geminiKey" placeholder="Paste free Gemini API key">
+
+    <div class="file-upload" onclick="document.getElementById('chartInput').click()">
+      <span id="uploadText">📁 Tap to Upload Chart Screenshot</span>
+      <input type="file" id="chartInput" accept="image/*" style="display:none;" onchange="previewImage()">
+    </div>
+
+    <img id="preview" alt="Chart Preview">
+
+    <button onclick="scanChart()">⚡ Scan & Analyze Chart</button>
+
+    <div id="resultBox">Upload a screenshot of your chart, then tap 'Scan & Analyze Chart'.</div>
+  </div>
+
+  <script>
+    // Remember the API key on your phone
+    const keyInput = document.getElementById('geminiKey');
+    if (localStorage.getItem('gemini_key')) {
+      keyInput.value = localStorage.getItem('gemini_key');
+    }
+    keyInput.addEventListener('input', () => {
+      localStorage.setItem('gemini_key', keyInput.value.trim());
+    });
+
+    let base64Image = null;
+
+    function previewImage() {
+      const file = document.getElementById('chartInput').document ? null : document.getElementById('chartInput').files[0];
+      if (!file) return;
+
+      document.getElementById('uploadText').innerText = "✓ Screenshot Loaded: " + file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const preview = document.getElementById('preview');
+        preview.src = e.target.result;
+        preview.style.display = "block";
+        base64Image = e.target.result.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function scanChart() {
+      const apiKey = document.getElementById('geminiKey').value.trim();
+      const resultBox = document.getElementById('resultBox');
+
+      if (!apiKey) {
+        alert("Please paste your free Google AI Studio key first!");
+        return;
+      }
+      if (!base64Image) {
+        alert("Please upload a chart screenshot first!");
+        return;
+      }
+
+      resultBox.innerHTML = "<span class='status'>Analyzing chart candles, trends, and support/resistance...</span>";
+
+      const promptText = `
+You are an expert forex & synthetic index trader. Analyze this chart screenshot thoroughly:
+1. Current Trend (Uptrend, Downtrend, or Ranging).
+2. Key Support and Resistance levels visible on the chart.
+3. Important Candlestick patterns or structure.
+4. Recommendation: CLEAR SIGNAL (BUY, SELL, or WAIT).
+5. Exact suggested Entry price, Stop Loss (SL), and Take Profit (TP).
+6. Risk to Reward ratio.
+Format your answer clearly with bullet points and bold headers.
+      `;
+
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                {
+                  inline_data: {
+                    mime_type: "image/jpeg",
+                    data: base64Image
+                  }
+                }
+              ]
+            }]
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+          resultBox.innerHTML = `<span style="color:#f87171;">Error: ${data.error.message}</span>`;
+          return;
+        }
+
+        const analysis = data.candidates[0].content.parts[0].text;
+        resultBox.innerText = analysis;
+
+      } catch (err) {
+        resultBox.innerHTML = `<span style="color:#f87171;">Failed to connect. Check internet and API key.</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
