@@ -5,67 +5,16 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-21T07:30:32.841159+00:00",
-  "timeframes": {
-    "M5": {
-      "timeframe": "M5",
-      "signal": "SELL",
-      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-21T07:25:00+00:00",
-      "candle_end_time_utc": "2026-12-21T07:30:00+00:00",
-      "age_minutes": 0.55,
-      "candles_used": 100,
-      "close": 3651.62583,
-      "ema20": 3654.240038504237,
-      "ema50": 3657.238481556961,
-      "rsi14": 41.144963976578104,
-      "atr14": 3.0575491192223825,
-      "ema_separation_atr": 0.9807,
-      "status": "FRESH"
-    },
-    "M15": {
-      "timeframe": "M15",
-      "signal": "SELL",
-      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-21T07:15:00+00:00",
-      "candle_end_time_utc": "2026-12-21T07:30:00+00:00",
-      "age_minutes": 0.55,
-      "candles_used": 100,
-      "close": 3651.62583,
-      "ema20": 3657.7616028258667,
-      "ema50": 3658.937392195165,
-      "rsi14": 40.622513529503564,
-      "atr14": 5.7294302935854455,
-      "ema_separation_atr": 0.2052,
-      "status": "FRESH"
-    },
-    "H1": {
-      "timeframe": "H1",
-      "signal": "WAIT",
-      "signal_reason": "EMA separation is too small relative to ATR.",
-      "latest_time_utc": "2026-12-21T06:00:00+00:00",
-      "candle_end_time_utc": "2026-12-21T07:00:00+00:00",
-      "age_minutes": 30.55,
-      "candles_used": 99,
-      "close": 3654.8727,
-      "ema20": 3659.5508937882555,
-      "ema50": 3658.6560195679263,
-      "rsi14": 46.98448294315053,
-      "atr14": 8.177806793496202,
-      "ema_separation_atr": 0.1094,
-      "status": "FRESH"
-    }
+  "generated_at_utc": "2026-12-21T08:55:41.813715+00:00",
+  "timeframes": {},
+  "timeframe_status": {},
+  "errors": {
+    "API": "TWELVE_DATA_API_KEY is not configured."
   },
-  "timeframe_status": {
-    "M5": "FRESH",
-    "M15": "FRESH",
-    "H1": "FRESH"
-  },
-  "errors": {},
   "multi_timeframe": {
     "signal": "WAIT",
-    "status": "NOT_CONFIRMED",
-    "reason": "At least one timeframe returned WAIT; full confirmation is incomplete.",
+    "status": "INCOMPLETE",
+    "reason": "Market data API key is unavailable.",
     "confirmed_timeframes": []
   }
 }
