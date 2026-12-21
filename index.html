@@ -362,9 +362,9 @@
   <section class="banner">
     <h2>Read-only signal view</h2>
     <p class="small">
-      The published phone view uses external Twelve Data XAU/USD prices and
-      requires fresh M5, M15 and H1 agreement. This feed can differ from Deriv
-      MT5 prices and is not an exact broker quote.
+      The published phone view uses external XAU/USD prices (Twelve Data when
+      configured, otherwise Deriv's public feed) and requires fresh M5, M15
+      and H1 agreement. These prices can differ from Deriv MT5.
     </p>
     <p class="small">
       Signals are experimental analysis, not a trading recommendation. A
@@ -554,6 +554,8 @@ const MAX_CANDLE_AGE_MINUTES = {
 
 const EXPECTED_FEED = "BROKER MT5 MARKET DATA — DERIV";
 const EXTERNAL_FEED = "EXTERNAL MARKET DATA — TWELVE DATA";
+const DERIV_PUBLIC_FEED = "EXTERNAL MARKET DATA — DERIV PUBLIC";
+const REMOTE_FEEDS = new Set([EXTERNAL_FEED, DERIV_PUBLIC_FEED]);
 
 const $ = id => document.getElementById(id);
 
@@ -659,9 +661,9 @@ function validateSafety(data) {
       data.automatic_order_execution === false;
 
     return {
-      valid: flagsAreReadOnly && data.feed_type === EXTERNAL_FEED,
+      valid: flagsAreReadOnly && REMOTE_FEEDS.has(data.feed_type),
       flagsAreValid: flagsAreReadOnly,
-      sourceIsExpected: data.feed_type === EXTERNAL_FEED
+      sourceIsExpected: REMOTE_FEEDS.has(data.feed_type)
     };
   }
 
@@ -1319,7 +1321,7 @@ if (!localServiceOnly) {
   brokerConnectionStatus.textContent = "NOT CONNECTED";
   dataSourceStatus.textContent = "Twelve Data XAU/USD (external)";
   $("modeExplanation").textContent =
-    "This public phone view reads published Twelve Data analysis only. It cannot connect to MT5 or place trades; external prices may differ from Deriv.";
+    "This public phone view reads published external gold analysis only. It cannot connect to MT5 or place trades; external prices may differ from Deriv MT5.";
   mt5ConnectionNotice.textContent =
     "For security, enter Deriv credentials only at http://127.0.0.1:5000 on the MT5 computer.";
   connectMt5Button.disabled = true;

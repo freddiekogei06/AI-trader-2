@@ -1,6 +1,9 @@
-"""Tests for the read-only Twelve Data gold scanner."""
+"""Tests for the read-only external-feed gold scanner."""
 
 import json
+import os
+import sys
+import types
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock, patch
@@ -72,6 +75,99 @@ class TestOnlineScanner(unittest.TestCase):
         self.assertEqual(latest["timestamp"], frame.iloc[-1]["timestamp"])
         self.assertEqual(age_minutes, 0)
         mock_validate.assert_called_once()
+
+    def test_deriv_public_candles_are_normalized_and_validated(self):
+        candles = make_candles()
+        deriv_candles = []
+
+        for candle in candles:
+            timestamp = datetime.strptime(
+                candle["datetime"],
+                "%Y-%m-%d %H:%M:%S",
+            ).replace(tzinfo=timezone.utc)
+            deriv_candles.append({
+                "epoch": int(timestamp.timestamp()),
+                "open": candle["open"],
+                "high": candle["high"],
+                "low": candle["low"],
+                "close": candle["close"],
+            })
+
+        connection = Mock()
+        connection.recv.return_value = json.dumps({
+            "req_id": 1,
+            "msg_type": "candles",
+            "candles": list(reversed(deriv_candles)),
+        })
+        websocket_module = types.ModuleType("websocket")
+        websocket_module.create_connection = Mock(
+            return_value=connection
+        )
+        websocket_module.WebSocketTimeoutException = TimeoutError
+
+        with (
+            patch.dict(sys.modules, {"websocket": websocket_module}),
+            patch("online_scanner.utc_now", return_value=FIXED_NOW),
+        ):
+            frame, latest, age_minutes, _ = scanner.get_deriv_candles(
+                "M5",
+                self.settings,
+            )
+
+        self.assertTrue(frame["timestamp"].is_monotonic_increasing)
+        self.assertEqual(len(frame), 70)
+        self.assertEqual(latest["timestamp"], frame.iloc[-1]["timestamp"])
+        self.assertEqual(age_minutes, 0)
+        connection.close.assert_called_once()
+
+    def test_missing_twelve_data_key_uses_public_deriv_feed(self):
+        with patch(
+            "online_scanner.get_deriv_candles",
+            return_value="deriv-candles",
+        ) as get_deriv:
+            result = scanner.get_candles(
+                "M5",
+                self.settings,
+                None,
+            )
+
+        self.assertEqual(result, "deriv-candles")
+        get_deriv.assert_called_once_with("M5", self.settings)
+
+    def test_main_publishes_deriv_feed_when_twelve_data_key_is_missing(self):
+        mock_result = {
+            "status": "FRESH",
+            "signal": "WAIT",
+        }
+
+        with (
+            patch.dict(os.environ, {"TWELVE_DATA_API_KEY": ""}),
+            patch("online_scanner.OUTPUT_FILE", "test_deriv_output.json"),
+            patch("online_scanner.utc_now", return_value=FIXED_NOW),
+            patch(
+                "online_scanner.analyse_timeframe",
+                return_value=mock_result,
+            ) as analyse,
+        ):
+            try:
+                scanner.main()
+
+                with open(
+                    "test_deriv_output.json",
+                    "r",
+                    encoding="utf-8",
+                ) as file:
+                    output = json.load(file)
+            finally:
+                if os.path.exists("test_deriv_output.json"):
+                    os.remove("test_deriv_output.json")
+
+        self.assertEqual(output["feed_type"], scanner.DERIV_FEED_TYPE)
+        self.assertEqual(output["provider_symbol"], scanner.DERIV_SYMBOL)
+        self.assertEqual(analyse.call_count, len(scanner.TIMEFRAMES))
+        self.assertTrue(
+            all(call.args[2] is None for call in analyse.call_args_list)
+        )
 
     @patch("online_scanner.validate_candles", return_value=(True, "OK"))
     @patch("online_scanner.utc_now", return_value=FIXED_NOW)

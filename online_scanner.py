@@ -16,13 +16,16 @@ from candle_validation import validate_candles
 
 
 API_URL = "https://api.twelvedata.com/time_series"
+DERIV_WS_URL = "wss://api.derivws.com/trading/v1/options/ws/public"
 OUTPUT_FILE = "gold_analysis.json"
 SYMBOL = "XAU/USD"
+DERIV_SYMBOL = "frxXAUUSD"
 CANDLE_COUNT = 100
 MINIMUM_CANDLES = 55
 
 MIN_EMA_SEPARATION_ATR = 0.15
 FEED_TYPE = "EXTERNAL MARKET DATA — TWELVE DATA"
+DERIV_FEED_TYPE = "EXTERNAL MARKET DATA — DERIV PUBLIC"
 
 TIMEFRAMES = {
     "M5": {
@@ -78,8 +81,88 @@ def parse_candle_timestamp(value):
     return parsed.replace(tzinfo=timezone.utc)
 
 
+def _finalize_candles(settings, rows, max_gap_intervals):
+    """Sort, validate and return closed candles from a market-data source."""
+    frame = pd.DataFrame(rows)
+
+    if frame["timestamp"].duplicated().any():
+        raise ValueError("Duplicate candle timestamps returned.")
+
+    frame = (
+        frame.sort_values("timestamp")
+        .reset_index(drop=True)
+    )
+
+    if not frame["timestamp"].is_monotonic_increasing:
+        raise ValueError("Candle timestamps are out of order.")
+
+    now = utc_now()
+    interval_seconds = settings["seconds"]
+    frame["candle_end"] = (
+        frame["timestamp"].apply(
+            lambda value: value.timestamp() + interval_seconds
+        )
+    )
+    frame = frame[
+        frame["candle_end"] <= now.timestamp()
+    ].copy().reset_index(drop=True)
+
+    if len(frame) < MINIMUM_CANDLES:
+        raise ValueError(
+            f"Insufficient closed candles: {len(frame)}."
+        )
+
+    gaps = frame["timestamp"].diff().dt.total_seconds()
+    maximum_gap = interval_seconds * max_gap_intervals
+
+    if (gaps.dropna() > maximum_gap).any():
+        raise ValueError("Candle history contains a timestamp gap.")
+
+    validation_rows = [
+        {
+            "time": int(row["timestamp"].timestamp()),
+            "open": float(row["open"]),
+            "high": float(row["high"]),
+            "low": float(row["low"]),
+            "close": float(row["close"]),
+        }
+        for _, row in frame.iterrows()
+    ]
+    is_valid, validation_message = validate_candles(
+        validation_rows,
+        minimum=MINIMUM_CANDLES,
+        expected_interval_seconds=interval_seconds,
+        max_gap_intervals=max_gap_intervals,
+        max_flat_fraction=0.20,
+    )
+
+    if not is_valid:
+        raise ValueError(
+            f"Candle validation failed: {validation_message}"
+        )
+
+    latest = frame.iloc[-1]
+    candle_end = float(latest["candle_end"])
+    age_seconds = now.timestamp() - candle_end
+
+    if age_seconds < 0:
+        raise ValueError("Candle closing time is in the future.")
+
+    age_minutes = age_seconds / 60
+
+    if age_minutes > settings["max_age"]:
+        raise ValueError(
+            f"Stale candle: {age_minutes:.1f} minutes since close."
+        )
+
+    return frame, latest, age_minutes, candle_end
+
+
 def get_candles(timeframe, settings, api_key):
-    """Fetch, normalize, and validate closed candles."""
+    """Fetch and validate Twelve Data candles or use public Deriv data."""
+    if not api_key:
+        return get_deriv_candles(timeframe, settings)
+
     params = {
         "symbol": SYMBOL,
         "interval": settings["interval"],
@@ -169,89 +252,99 @@ def get_candles(timeframe, settings, api_key):
 
         rows.append(candle)
 
-    frame = pd.DataFrame(rows)
-
-    # Duplicates are invalid regardless of the order returned by the API.
-    if frame["timestamp"].duplicated().any():
-        raise ValueError("Duplicate candle timestamps returned.")
-
-    # Twelve Data may return newest-first. Normalize to oldest-first.
-    frame = (
-        frame.sort_values("timestamp")
-        .reset_index(drop=True)
-    )
-
-    if not frame["timestamp"].is_monotonic_increasing:
-        raise ValueError("Candle timestamps are out of order.")
-
-    now = utc_now()
-    interval_seconds = settings["seconds"]
-
-    # Twelve Data timestamps represent candle opening times.
-    # Exclude candles whose full timeframe has not yet elapsed.
-    frame["candle_end"] = (
-        frame["timestamp"].apply(
-            lambda value: value.timestamp() + interval_seconds
-        )
-    )
-
-    frame = frame[
-        frame["candle_end"] <= now.timestamp()
-    ].copy().reset_index(drop=True)
-
-    if len(frame) < MINIMUM_CANDLES:
-        raise ValueError(
-            f"Insufficient closed candles: {len(frame)}."
-        )
-
-    # Check the interval between every pair of remaining candles.
-    gaps = frame["timestamp"].diff().dt.total_seconds()
-
-    if (gaps.dropna() > interval_seconds).any():
-        raise ValueError(
-            "Candle history contains a timestamp gap."
-        )
-
-    validation_rows = [
-        {
-            "time": int(row["timestamp"].timestamp()),
-            "open": float(row["open"]),
-            "high": float(row["high"]),
-            "low": float(row["low"]),
-            "close": float(row["close"]),
-        }
-        for _, row in frame.iterrows()
-    ]
-
-    is_valid, validation_message = validate_candles(
-        validation_rows,
-        minimum=MINIMUM_CANDLES,
-        expected_interval_seconds=interval_seconds,
+    return _finalize_candles(
+        settings,
+        rows,
         max_gap_intervals=1,
-        max_flat_fraction=0.20,
     )
 
-    if not is_valid:
+
+def get_deriv_candles(timeframe, settings):
+    """Fetch, normalize and validate closed candles from Deriv's public feed."""
+    try:
+        import websocket
+    except ImportError as exc:
         raise ValueError(
-            f"Candle validation failed: {validation_message}"
-        )
+            "websocket-client is required for the public Deriv feed."
+        ) from exc
 
-    latest = frame.iloc[-1]
-    candle_end = float(latest["candle_end"])
+    request = {
+        "ticks_history": DERIV_SYMBOL,
+        "end": "latest",
+        "count": CANDLE_COUNT,
+        "style": "candles",
+        "granularity": settings["seconds"],
+        "adjust_start_time": 1,
+        "req_id": 1,
+    }
 
-    age_seconds = now.timestamp() - candle_end
+    connection = websocket.create_connection(
+        DERIV_WS_URL,
+        timeout=15,
+    )
 
-    if age_seconds < 0:
-        raise ValueError("Candle closing time is in the future.")
+    try:
+        connection.send(json.dumps(request))
 
-    age_minutes = age_seconds / 60
+        while True:
+            response = json.loads(connection.recv())
 
-    if age_minutes > settings["max_age"]:
+            if response.get("req_id") != request["req_id"]:
+                continue
+
+            if response.get("error"):
+                message = response["error"].get(
+                    "message",
+                    "Deriv public market-data error.",
+                )
+                raise ValueError(str(message))
+
+            if response.get("msg_type") == "candles":
+                candles = response.get("candles")
+                break
+    except websocket.WebSocketTimeoutException as exc:
         raise ValueError(
-            f"Stale candle: {age_minutes:.1f} minutes since close."
-        )
+            "Deriv public market-data request timed out."
+        ) from exc
+    finally:
+        connection.close()
 
-    return frame, latest, age_minutes, candle_end
+    if not isinstance(candles, list) or not candles:
+        raise ValueError("Deriv returned no candle history.")
+
+    rows = []
+
+    for index, item in enumerate(candles):
+        if not isinstance(item, dict):
+            raise ValueError(
+                f"Invalid Deriv candle record at index {index}."
+            )
+
+        try:
+            row = {
+                "timestamp": datetime.fromtimestamp(
+                    float(item["epoch"]),
+                    tz=timezone.utc,
+                ),
+                "open": float(item["open"]),
+                "high": float(item["high"]),
+                "low": float(item["low"]),
+                "close": float(item["close"]),
+            }
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(
+                f"Missing or invalid Deriv candle data at index {index}."
+            ) from exc
+
+        rows.append(row)
+
+    # Deriv omits some market-closure candles; the newest-candle age is
+    # still checked separately against the timeframe's strict freshness limit.
+    return _finalize_candles(
+        settings,
+        rows,
+        max_gap_intervals=72,
+    )
 
 
 def calculate_indicators(frame):
@@ -516,11 +609,13 @@ def write_output(output):
 
 def main():
     """Run the scanner and always produce a safe result."""
-    api_key = os.environ.get("TWELVE_DATA_API_KEY")
+    api_key = os.environ.get("TWELVE_DATA_API_KEY") or None
+    feed_type = FEED_TYPE if api_key else DERIV_FEED_TYPE
 
     output = {
-        "feed_type": FEED_TYPE,
+        "feed_type": feed_type,
         "symbol": SYMBOL,
+        "provider_symbol": SYMBOL if api_key else DERIV_SYMBOL,
         **SAFETY_FLAGS,
         "experimental": True,
         "generated_at_utc": utc_now().isoformat(),
@@ -528,21 +623,6 @@ def main():
         "timeframe_status": {},
         "errors": {},
     }
-
-    if not api_key:
-        output["errors"]["API"] = (
-            "TWELVE_DATA_API_KEY is not configured."
-        )
-
-        output["multi_timeframe"] = {
-            "signal": "WAIT",
-            "status": "INCOMPLETE",
-            "reason": "Market data API key is unavailable.",
-            "confirmed_timeframes": [],
-        }
-
-        write_output(output)
-        return
 
     for timeframe, settings in TIMEFRAMES.items():
         try:

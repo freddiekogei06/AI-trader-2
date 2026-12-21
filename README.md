@@ -12,13 +12,15 @@ Open the GitHub Pages dashboard at
 Actions updates the snapshot every 15 minutes. A manual run of the **Gold
 Signal Scanner** workflow also refreshes it.
 
-The workflow needs a Twelve Data API key stored in the repository as the
-Actions secret `TWELVE_DATA_API_KEY` (Settings → Secrets and variables →
-Actions). Never put the key in the code or commit it. If the key is missing or
-the feed fails, the page suppresses signals and displays a warning.
+If the repository has a Twelve Data API key stored as the Actions secret
+`TWELVE_DATA_API_KEY`, the workflow uses Twelve Data. Without that key it
+automatically falls back to Deriv's public XAUUSD feed (`frxXAUUSD`), which
+does not require account credentials. Never put API keys or account
+credentials in the code. If both feeds fail, the page suppresses signals and
+displays a warning.
 
-This mode uses external Twelve Data XAU/USD prices, not Deriv's exact MT5
-quotes. Prices, spreads and candle timing can differ. The page can show
+This mode uses external market data, not your exact Deriv MT5 quotes. Prices,
+spreads and candle timing can differ. The page can show
 market-data warnings such as stale data or an unconfirmed setup, but it is not
 connected to your account: it cannot see positions, balance or daily loss,
 send an emergency exit, or guarantee a phone notification. Keep using the
