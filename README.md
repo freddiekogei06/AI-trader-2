@@ -1,8 +1,29 @@
 # Gold Signal Scanner
 
-AI-trader-2 runs the Gold Signal Scanner dashboard against the Deriv MT5
-terminal. It keeps the same EMA 20/50, RSI 14, ATR 14 signal rules and the
-M5/M15/H1 confirmation logic. The dashboard continues to show M15.
+AI-trader-2 includes a read-only phone view of the Gold Signal Scanner and a
+local Deriv MT5 dashboard. The scanner uses EMA 20/50, RSI 14 and ATR 14, and
+requires M5/M15/H1 agreement before showing a confirmed setup.
+
+## View signals from a phone without MT5
+
+Open the GitHub Pages dashboard at
+`https://freddiekogei06.github.io/AI-trader-2/`. It reads the published
+`gold_analysis.json` snapshot and refreshes the page every minute. GitHub
+Actions updates the snapshot every 15 minutes. A manual run of the **Gold
+Signal Scanner** workflow also refreshes it.
+
+The workflow needs a Twelve Data API key stored in the repository as the
+Actions secret `TWELVE_DATA_API_KEY` (Settings → Secrets and variables →
+Actions). Never put the key in the code or commit it. If the key is missing or
+the feed fails, the page suppresses signals and displays a warning.
+
+This mode uses external Twelve Data XAU/USD prices, not Deriv's exact MT5
+quotes. Prices, spreads and candle timing can differ. The page can show
+market-data warnings such as stale data or an unconfirmed setup, but it is not
+connected to your account: it cannot see positions, balance or daily loss,
+send an emergency exit, or guarantee a phone notification. Keep using the
+Deriv MT5 app to monitor and manage any open trade. A browser page may also be
+suspended when Android puts it in the background.
 
 ## Run on the MT5 computer
 

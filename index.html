@@ -127,7 +127,8 @@
 
     body { padding-bottom: 84px; }
 
-    #card-M5, #card-H1 { display: none; }
+    .remote-readonly #mt5ConnectionPanel,
+    .remote-readonly #liveTradingPanel { display: none; }
 
     .cards {
       display: grid;
@@ -282,13 +283,15 @@
     Broker MT5 connection: <strong id="brokerConnectionStatus">NOT CONNECTED</strong><br>
     Data source: <strong id="dataSourceStatus">Deriv MT5</strong>
     <p class="small">
+      <span id="modeExplanation">
       Live orders are sent automatically only when explicitly enabled and the
       verified Deriv real account matches the configured login and server.
       Keep this dashboard and MT5 on the same computer.
+      </span>
     </p>
   </section>
 
-  <section class="banner">
+  <section class="banner" id="mt5ConnectionPanel">
     <h2>Connect Deriv MT5</h2>
     <label class="small" for="mt5Login">MT5 account login</label>
     <input class="form-input" id="mt5Login" type="text" inputmode="numeric"
@@ -307,7 +310,7 @@
     </p>
   </section>
 
-  <section class="banner warning">
+  <section class="banner warning" id="liveTradingPanel">
     <h2>Automatic live trading</h2>
     <label class="checkbox-row" for="liveTradingAcknowledgement">
       <input id="liveTradingAcknowledgement" type="checkbox">
@@ -357,9 +360,16 @@
   </section>
 
   <section class="banner">
-    <h2>Single-Timeframe Test: M15</h2>
-    <p class="small">This dashboard is currently displaying and validating M15 only. M5 and H1 remain in the scanner and project files but are hidden during this test.</p>
-    <p class="small">This is experimental analysis, not a trading recommendation. Live orders are possible only when automatic execution is enabled.</p>
+    <h2>Read-only signal view</h2>
+    <p class="small">
+      The published phone view uses external Twelve Data XAU/USD prices and
+      requires fresh M5, M15 and H1 agreement. This feed can differ from Deriv
+      MT5 prices and is not an exact broker quote.
+    </p>
+    <p class="small">
+      Signals are experimental analysis, not a trading recommendation. A
+      confirmed setup is not a guarantee or instruction to enter a trade.
+    </p>
   </section>
 
   <section class="banner">
@@ -375,10 +385,24 @@
   </section>
 
   <section>
-    <h2>M15 analysis</h2>
+    <h2>Multi-timeframe analysis</h2>
     <p class="muted small">
-      Only M15 is displayed. A signal is shown only when scanner output, safety flags, candle status, candle age and indicator values pass checks.
+      M5, M15 and H1 are shown. A setup is confirmed only when all three
+      timeframes agree and the data and safety checks pass.
     </p>
+
+    <section class="banner warning" id="decisionPanel" role="status" aria-live="polite">
+      <h2>Market status</h2>
+      <div id="decisionSignal" class="signal wait">STOP — CHECKING DATA</div>
+      <p id="decisionReason" class="small">
+        Do not use the signal until the feed and all safety checks have passed.
+      </p>
+      <p class="small">
+        This page is not connected to your MT5 account. It cannot see open
+        positions, balance or profit/loss, and cannot close a trade. For an
+        open-trade emergency, use the Deriv MT5 app directly.
+      </p>
+    </section>
 
     <div class="cards">
 
@@ -426,8 +450,13 @@
 
 <script>
 "use strict";
-const API_URL =
-  "/analysis";
+const localServiceOnly =
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost";
+const remoteReadOnly = !localServiceOnly;
+const API_URL = localServiceOnly
+  ? "/analysis"
+  : new URL("gold_analysis.json", window.location.href).toString();
 
 const REFRESH_INTERVAL_MS = 60000;
 const MAX_ANALYSIS_AGE_MINUTES = 20;
@@ -515,7 +544,7 @@ startTimerButton.addEventListener("click", startTradeTimer);
 resetTimerButton.addEventListener("click", resetTradeTimer);
 updateTradeTimer();
 tradeTimerInterval = window.setInterval(updateTradeTimer, 1000);
-const TIMEFRAMES = ["M15"];
+const TIMEFRAMES = ["M5", "M15", "H1"];
 
 const MAX_CANDLE_AGE_MINUTES = {
   M5: 7,
@@ -524,6 +553,7 @@ const MAX_CANDLE_AGE_MINUTES = {
 };
 
 const EXPECTED_FEED = "BROKER MT5 MARKET DATA — DERIV";
+const EXTERNAL_FEED = "EXTERNAL MARKET DATA — TWELVE DATA";
 
 const $ = id => document.getElementById(id);
 
@@ -538,9 +568,6 @@ const disconnectMt5Button = $("disconnectMt5Button");
 const applyLiveTradingButton = $("applyLiveTradingButton");
 const mt5ConnectionNotice = $("mt5ConnectionNotice");
 const liveTradingAcknowledgement = $("liveTradingAcknowledgement");
-const localServiceOnly =
-  window.location.hostname === "127.0.0.1" ||
-  window.location.hostname === "localhost";
 const lastUpdate = $("lastUpdate");
 const generatedAt = $("generatedAt");
 const safetyStatus = $("safetyStatus");
@@ -625,6 +652,19 @@ function showUnavailable(name, status, message) {
 }
 
 function validateSafety(data) {
+  if (remoteReadOnly) {
+    const flagsAreReadOnly =
+      data.broker_mt5_connected === false &&
+      data.trading_enabled === false &&
+      data.automatic_order_execution === false;
+
+    return {
+      valid: flagsAreReadOnly && data.feed_type === EXTERNAL_FEED,
+      flagsAreValid: flagsAreReadOnly,
+      sourceIsExpected: data.feed_type === EXTERNAL_FEED
+    };
+  }
+
   const tradingFlagsAreValid =
     data.broker_mt5_connected === true &&
     typeof data.trading_enabled === "boolean" &&
@@ -648,8 +688,12 @@ function validateSafety(data) {
   };
 }
 
-function validateFrame(name, frame, statusInfo, analysisIsOld) {
-  if (analysisIsOld) {
+function validateFrame(name, frame, statusInfo, analysisAgeMinutes) {
+  if (
+    !Number.isFinite(analysisAgeMinutes) ||
+    analysisAgeMinutes < 0 ||
+    analysisAgeMinutes > MAX_ANALYSIS_AGE_MINUTES
+  ) {
     return {
       valid: false,
       status: "STALE",
@@ -684,7 +728,7 @@ function validateFrame(name, frame, statusInfo, analysisIsOld) {
     };
   }
 
-  const age = Number(frame.age_minutes);
+  const age = Number(frame.age_minutes) + analysisAgeMinutes;
 
   if (
     !Number.isFinite(age) ||
@@ -752,7 +796,7 @@ function validateFrame(name, frame, statusInfo, analysisIsOld) {
   };
 }
 
-function showFrame(name, frame) {
+function showFrame(name, frame, analysisAgeMinutes) {
   const card = $("card-" + name);
   const metrics = card.querySelector(".metrics");
   const detail = card.querySelector(".status-detail");
@@ -790,31 +834,37 @@ function showFrame(name, frame) {
   addMetric(
     metrics,
     "Candle age",
-    Number(frame.age_minutes).toFixed(1) + " min"
+    (Number(frame.age_minutes) + analysisAgeMinutes).toFixed(1) + " min"
   );
 }
 
 function showCombined(data, allFramesValid, safetyValid) {
-  const signalElement = $("combinedSignal");
-  const statusElement = $("combinedStatus");
-  const reasonElement = $("combinedReason");
+  const signalElement = $("decisionSignal");
+  const reasonElement = $("decisionReason");
+  const panel = $("decisionPanel");
   const multi = data.multi_timeframe;
 
   if (
-    !safetyValid ||
+    !safetyValid
+  ) {
+    signalElement.textContent = "STOP — SAFETY CHECK FAILED";
+    signalElement.className = "signal error";
+    reasonElement.textContent =
+      "The feed or read-only safety flags are invalid. Do not use these signals.";
+    panel.className = "banner warning";
+    return;
+  }
+
+  if (
     !allFramesValid ||
     !multi ||
     typeof multi !== "object"
   ) {
-    signalElement.textContent = "WAIT";
-    signalElement.className = "signal wait";
-
-    statusElement.textContent =
-      "INCOMPLETE — checks did not all pass.";
-
+    signalElement.textContent = "STOP — DATA CHECK FAILED";
+    signalElement.className = "signal error";
     reasonElement.textContent =
-      "Combined confirmation is withheld because required data or checks are missing.";
-
+      "At least one timeframe is stale, incomplete or invalid. Do not use the signal.";
+    panel.className = "banner warning";
     return;
   }
 
@@ -822,15 +872,11 @@ function showCombined(data, allFramesValid, safetyValid) {
   const status = String(multi.status || "INCOMPLETE").toUpperCase();
 
   if (!["BUY", "SELL", "WAIT"].includes(signal)) {
-    signalElement.textContent = "WAIT";
-    signalElement.className = "signal wait";
-
-    statusElement.textContent =
-      "INCOMPLETE — invalid combined signal.";
-
+    signalElement.textContent = "STOP — INVALID SCANNER OUTPUT";
+    signalElement.className = "signal error";
     reasonElement.textContent =
       "The scanner returned an unknown signal.";
-
+    panel.className = "banner warning";
     return;
   }
 
@@ -851,18 +897,22 @@ function showCombined(data, allFramesValid, safetyValid) {
       ? expectedSignal
       : "WAIT";
 
-  signalElement.textContent = safeSignal;
-  signalElement.className =
-    "signal " + safeSignal.toLowerCase();
+  if (safeSignal === "WAIT") {
+    signalElement.textContent = "WAIT — NO CONFIRMED SETUP";
+    signalElement.className = "signal wait";
+    reasonElement.textContent = String(
+      multi.reason || "M5, M15 and H1 do not all agree."
+    ) + " Do not open a new trade based on this snapshot.";
+    panel.className = "banner warning";
+    return;
+  }
 
-  statusElement.textContent =
-    safeSignal === "WAIT"
-      ? "NOT CONFIRMED — all timeframes do not agree."
-      : "CONFIRMED — all three timeframes agree.";
-
+  signalElement.textContent = "SETUP CONFIRMED — REVIEW " + safeSignal;
+  signalElement.className = "signal wait";
   reasonElement.textContent = String(
-    multi.reason || "No additional reason supplied."
-  );
+    multi.reason || "M5, M15 and H1 agree."
+  ) + " This is an external-feed setup for manual review, not an instruction to trade.";
+  panel.className = "banner";
 }
 
 function applyConfirmationGate(data, checksPassed) {
@@ -896,7 +946,7 @@ function applyConfirmationGate(data, checksPassed) {
 function renderWarnings(data, analysisIsOld, safety) {
   warnings.replaceChildren();
 
-  addWarning("Feed: Deriv MT5 broker prices.");
+  addWarning("Feed: " + String(data.feed_type || "UNKNOWN"));
   addWarning(
     "Broker MT5 connected: " +
     (data.broker_mt5_connected === true ? "YES" : "NO")
@@ -918,11 +968,15 @@ function renderWarnings(data, analysisIsOld, safety) {
       String(data.trade_execution.message || "No status message.")
     );
   }
-  addWarning("Single-timeframe test view: M15 only. M5 and H1 remain in scanner data but are hidden here.");
+  addWarning("A directional setup is shown as confirmed only when M5, M15 and H1 all agree.");
+  if (remoteReadOnly) {
+    addWarning("External XAU/USD prices may differ from your Deriv MT5 symbol, spread and candle timing.");
+    addWarning("Phone mode is read-only: it cannot monitor your account, open trades, balance or daily loss.");
+  }
 
   if (!safety.valid) {
     addWarning(
-      "SAFETY CHECK FAILED: Broker connection, live-account verification, or feed label is invalid."
+      "SAFETY CHECK FAILED: feed source or trading safety flags are invalid."
     );
   }
 
@@ -1070,7 +1124,10 @@ async function refreshDashboard() {
   );
 
   try {
-    const response = await fetch(API_URL, {
+    const requestUrl = remoteReadOnly
+      ? API_URL + "?refresh=" + Date.now()
+      : API_URL;
+    const response = await fetch(requestUrl, {
       method: "GET",
       cache: "no-store",
       headers: {
@@ -1097,12 +1154,16 @@ async function refreshDashboard() {
     applyLiveTradingButton.textContent = liveTradingRequested
       ? "Disable automatic live trading"
       : "Enable automatic live trading";
-    modeStatus.textContent = executionArmed
+    modeStatus.textContent = remoteReadOnly
+      ? "READ-ONLY PHONE SIGNAL VIEW"
+      : executionArmed
       ? "LIVE AUTOMATIC TRADING ARMED"
       : liveTradingRequested
         ? "LIVE TRADING REQUESTED · NOT ARMED"
         : "AUTOMATIC TRADING DISABLED";
-    autoTradingStatus.textContent = executionArmed
+    autoTradingStatus.textContent = remoteReadOnly
+      ? "DISABLED — NO ORDERS"
+      : executionArmed
       ? "ENABLED — LIVE ORDERS MAY BE SENT"
       : liveTradingRequested
         ? "REQUESTED — WAITING FOR MT5 VERIFICATION"
@@ -1150,7 +1211,7 @@ async function refreshDashboard() {
         name,
         frame,
         statusInfo,
-        analysisIsOld
+        analysisAge
       );
 
       if (!safety.valid) {
@@ -1172,32 +1233,40 @@ async function refreshDashboard() {
         );
 
       } else {
-        showFrame(name, frame);
+        showFrame(name, frame, analysisAge);
       }
     }
 
     const allChecksPassed =
       allFramesValid && !analysisIsOld && safety.valid;
 
+    showCombined(data, allChecksPassed, safety.valid);
+    applyConfirmationGate(data, allChecksPassed);
     renderWarnings(data, analysisIsOld, safety);
 
     connectionStatus.textContent =
       !safety.valid
-        ? "API reached · safety verification failed"
+        ? "Snapshot loaded · safety verification failed"
         : analysisIsOld
-          ? "API reached · scanner data is stale"
-          : "API reached · checks completed";
+          ? "Snapshot loaded · scanner data is stale"
+          : allChecksPassed
+            ? "Snapshot loaded · checks passed"
+            : "Snapshot loaded · signal blocked by checks";
 
     connectionStatus.className =
-      !safety.valid || analysisIsOld
+      !allChecksPassed
         ? "yellow"
         : "good";
 
   } catch (error) {
     connectionStatus.textContent = "Connection failed";
     connectionStatus.className = "bad";
-    modeStatus.textContent = "AUTOMATIC TRADING STATUS UNKNOWN";
-    autoTradingStatus.textContent = "NOT VERIFIED";
+    modeStatus.textContent = remoteReadOnly
+      ? "READ-ONLY PHONE SIGNAL VIEW"
+      : "AUTOMATIC TRADING STATUS UNKNOWN";
+    autoTradingStatus.textContent = remoteReadOnly
+      ? "DISABLED — NO ORDERS"
+      : "NOT VERIFIED";
     brokerConnectionStatus.textContent = "NOT CONNECTED";
     dataSourceStatus.textContent = "Unavailable";
 
@@ -1218,7 +1287,9 @@ async function refreshDashboard() {
     warnings.replaceChildren();
 
     addWarning(
-      "Could not load scanner API. Check the service and endpoint."
+      remoteReadOnly
+        ? "Could not load the published signal snapshot. The feed may be unavailable."
+        : "Could not load scanner API. Check the service and endpoint."
     );
 
     addWarning(
@@ -1242,9 +1313,13 @@ disconnectMt5Button.addEventListener("click", disconnectMt5);
 applyLiveTradingButton.addEventListener("click", setLiveTrading);
 
 if (!localServiceOnly) {
-  modeStatus.textContent = "OPEN ON THE MT5 COMPUTER";
-  autoTradingStatus.textContent = "LOCAL SERVICE REQUIRED";
+  document.body.classList.add("remote-readonly");
+  modeStatus.textContent = "READ-ONLY PHONE SIGNAL VIEW";
+  autoTradingStatus.textContent = "DISABLED — NO ORDERS";
   brokerConnectionStatus.textContent = "NOT CONNECTED";
+  dataSourceStatus.textContent = "Twelve Data XAU/USD (external)";
+  $("modeExplanation").textContent =
+    "This public phone view reads published Twelve Data analysis only. It cannot connect to MT5 or place trades; external prices may differ from Deriv.";
   mt5ConnectionNotice.textContent =
     "For security, enter Deriv credentials only at http://127.0.0.1:5000 on the MT5 computer.";
   connectMt5Button.disabled = true;
