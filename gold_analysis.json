@@ -1,20 +1,55 @@
 {
-  "feed_type": "EXTERNAL MARKET DATA \u2014 TWELVE DATA",
+  "feed_type": "EXTERNAL MARKET DATA \u2014 DERIV PUBLIC",
   "symbol": "XAU/USD",
+  "provider_symbol": "frxXAUUSD",
   "broker_mt5_connected": false,
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-21T08:57:17.234242+00:00",
-  "timeframes": {},
-  "timeframe_status": {},
+  "generated_at_utc": "2026-12-21T09:02:45.625541+00:00",
+  "timeframes": {
+    "M5": {
+      "timeframe": "M5",
+      "signal": "SELL",
+      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
+      "latest_time_utc": "2026-12-21T08:55:00+00:00",
+      "candle_end_time_utc": "2026-12-21T09:00:00+00:00",
+      "age_minutes": 2.77,
+      "candles_used": 99,
+      "close": 3646.11,
+      "ema20": 3647.223477553604,
+      "ema50": 3651.955629286028,
+      "rsi14": 43.88714127350554,
+      "atr14": 3.1664487180646135,
+      "ema_separation_atr": 1.4945,
+      "status": "FRESH"
+    },
+    "M15": {
+      "timeframe": "M15",
+      "signal": "WAIT",
+      "signal_reason": "Analysis failed; confirmation unavailable.",
+      "status": "ERROR"
+    },
+    "H1": {
+      "timeframe": "H1",
+      "signal": "WAIT",
+      "signal_reason": "Analysis failed; confirmation unavailable.",
+      "status": "ERROR"
+    }
+  },
+  "timeframe_status": {
+    "M5": "FRESH",
+    "M15": "ERROR",
+    "H1": "ERROR"
+  },
   "errors": {
-    "API": "TWELVE_DATA_API_KEY is not configured."
+    "M15": "Candle history contains a timestamp gap.",
+    "H1": "Insufficient closed candles: 48."
   },
   "multi_timeframe": {
     "signal": "WAIT",
     "status": "INCOMPLETE",
-    "reason": "Market data API key is unavailable.",
+    "reason": "M15 data is not fresh.",
     "confirmed_timeframes": []
   }
 }
