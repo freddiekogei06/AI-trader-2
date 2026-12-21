@@ -1,0 +1,96 @@
+name: Gold Signal Scanner
+
+'on':
+  workflow_dispatch: {}
+  schedule:
+    # Stagger away from the top of the hour, when GitHub Actions is busiest.
+    - cron: "7,22,37,52 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-signal-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan-gold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install requests pandas websocket-client
+
+      - name: Run automated safety tests
+        run: python -m unittest -v test_candle_validation.py test_indicators.py test_online_scanner.py test_risk_calculator.py test_signal_risk.py test_daily_risk.py test_backtest_sensitivity.py test_backtest_validation.py test_historical_data_quality.py
+
+      # Scheduled runs perform the routine scanner only. Manual runs reserve
+      # API capacity for historical coverage checks and the backtest.
+      - name: Compare Deriv gold feed
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: python -u compare_deriv_gold.py
+
+      - name: Run scanner
+        if: github.event_name == 'schedule'
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python online_scanner.py
+
+      - name: Verify read-only scanner settings
+        if: github.event_name == 'schedule'
+        run: |
+          python -c "import json; d=json.load(open('gold_analysis.json', encoding='utf-8')); assert d.get('broker_mt5_connected') is False; assert d.get('trading_enabled') is False; assert d.get('automatic_order_execution') is False; print('PASS: all read-only safety checks')"
+
+      - name: Save analysis to repository
+        if: github.event_name == 'schedule'
+        run: |
+          echo "=== Generated analysis timestamp ==="
+          python -c "import json; print(json.load(open('gold_analysis.json', encoding='utf-8'))['generated_at_utc'])"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gold_analysis.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update gold analysis"
+            git push
+          else
+            echo "No changes detected in gold_analysis.json."
+          fi
+
+      # Manual workflow_dispatch runs perform the historical test only,
+      # without first spending API requests on the routine scanner.
+      - name: Check Twelve Data historical coverage
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python check_twelve_data_history.py
+
+      - name: Run historical gold backtest
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python historical_backtest.py
+
+      - name: Verify backtest is read-only
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -c "import json; d=json.load(open('backtest_results.json', encoding='utf-8')); assert d['broker_mt5_connected'] is False; assert d['trading_enabled'] is False; assert d['automatic_order_execution'] is False; assert d['real_trading_enabled'] is False; print('PASS: backtest is read-only')"
+
+      - name: Upload historical backtest report
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gold-historical-backtest
+          path: backtest_results.json
+          if-no-files-found: error
+          retention-days: 14

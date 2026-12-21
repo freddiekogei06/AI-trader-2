@@ -1,127 +1,1264 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Chart Scanner v3.8</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Gold Signal Scanner</title>
+
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b132b; color: #f8fafc; padding: 20px; text-align: center; }
-    .card { background: #1c2541; border-radius: 14px; padding: 20px; max-width: 420px; margin: 0 auto; box-shadow: 0 8px 16px rgba(0,0,0,0.4); }
-    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #3a506b; box-sizing: border-box; font-size: 16px; }
-    input { background: #0b132b; color: white; }
-    button { background: #4895ef; color: white; font-weight: bold; border: none; cursor: pointer; }
-    button:active { background: #3f37c9; }
-    .file-upload { background: #0b132b; border: 2px dashed #4895ef; padding: 20px; border-radius: 8px; cursor: pointer; margin: 10px 0; }
-    #preview { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
-    #resultBox { margin-top: 15px; padding: 15px; border-radius: 8px; background: #0b132b; font-size: 14px; text-align: left; line-height: 1.6; white-space: pre-wrap; }
-    .status { color: #4cc9f0; }
+    :root {
+      --background: #101827;
+      --panel: #1a2638;
+      --border: #304057;
+      --text: #f3f6fc;
+      --muted: #aab7ca;
+      --gold: #f4c95d;
+      --green: #35d49a;
+      --red: #ff737d;
+      --yellow: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      margin: auto;
+    }
+
+    header { margin-bottom: 20px; }
+
+    h1 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 27px;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin-top: 0;
+    }
+
+    .subtitle, .muted {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .banner, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .warning {
+      border-color: #8a6c2e;
+      background: #302919;
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 15px;
+      background: var(--gold);
+      color: #1a1a1a;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .button:disabled { opacity: 0.6; cursor: wait; }
+
+    .form-input {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #111c2b;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--text);
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .checkbox-row input {
+      margin-top: 4px;
+      accent-color: var(--gold);
+    }
+
+    /* Keep refresh within reach on phones, even after scrolling. */
+    #refreshButton {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 1000;
+      min-height: 48px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    body { padding-bottom: 84px; }
+
+    #card-M5, #card-H1 { display: none; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      margin: 0;
+      min-width: 0;
+      padding: 15px;
+    }
+
+    .timeframe {
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .signal {
+      display: inline-block;
+      margin: 12px 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #344054;
+      font-weight: bold;
+    }
+
+    .buy {
+      color: var(--green);
+      background: #173b32;
+    }
+
+    .sell, .error, .stale {
+      color: var(--red);
+      background: #45252d;
+    }
+
+    .wait {
+      color: var(--yellow);
+      background: #40351c;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      padding: 10px;
+      border-radius: 8px;
+      background: #111c2b;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .small {
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .yellow { color: var(--yellow); }
+
+    .timer-display {
+      font-size: 30px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .timer-notice {
+      padding: 10px;
+      border-radius: 8px;
+      background: #111c2b;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .timer-notice.warning {
+      color: var(--yellow);
+      background: #40351c;
+      border: 1px solid #8a6c2e;
+    }
+
+    .timer-notice.due {
+      color: var(--red);
+      background: #45252d;
+      border: 1px solid var(--red);
+      font-weight: bold;
+    }
+
+    ul { padding-left: 20px; }
+
+    li {
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      margin: 24px 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      h1 { font-size: 23px; }
+      .card { padding: 12px; }
+    }
   </style>
 </head>
+
 <body>
+<main class="container">
 
-  <div class="card">
-    <h2>📸 AI Chart Scanner (v3.8)</h2>
+  <header>
+    <h1>Gold Signal Scanner</h1>
+    <div class="subtitle">
+      XAUUSD · Gold / US Dollar · Experimental market analysis
+    </div>
+  </header>
 
-    <label>Google AI Studio API Key:</label>
-    <input type="password" id="geminiKey" placeholder="Paste free Gemini API key">
+  <section class="banner warning">
+    <strong id="modeStatus">AUTOMATIC TRADING DISABLED</strong><br>
+    Automatic trading: <strong id="autoTradingStatus">NOT ARMED</strong><br>
+    Broker MT5 connection: <strong id="brokerConnectionStatus">NOT CONNECTED</strong><br>
+    Data source: <strong id="dataSourceStatus">Deriv MT5</strong>
+    <p class="small">
+      Live orders are sent automatically only when explicitly enabled and the
+      verified Deriv real account matches the configured login and server.
+      Keep this dashboard and MT5 on the same computer.
+    </p>
+  </section>
 
-    <div class="file-upload" onclick="document.getElementById('chartInput').click()">
-      <span id="uploadText">📁 Tap to Upload Chart Screenshot</span>
-      <input type="file" id="chartInput" accept="image/*" style="display:none;" onchange="previewImage()">
+  <section class="banner">
+    <h2>Connect Deriv MT5</h2>
+    <label class="small" for="mt5Login">MT5 account login</label>
+    <input class="form-input" id="mt5Login" type="text" inputmode="numeric"
+      autocomplete="off" placeholder="Account number">
+    <label class="small" for="mt5Server">Exact Deriv server name</label>
+    <input class="form-input" id="mt5Server" type="text"
+      autocomplete="off" placeholder="As shown in MT5">
+    <label class="small" for="mt5Password">MT5 password</label>
+    <input class="form-input" id="mt5Password" type="password"
+      autocomplete="new-password" placeholder="Not saved in this browser">
+    <button id="connectMt5Button" class="button" type="button">Connect to MT5</button>
+    <button id="disconnectMt5Button" class="button" type="button">Disconnect</button>
+    <p id="mt5ConnectionNotice" class="small" role="status" aria-live="polite">
+      Credentials are sent only to this computer's local service and are not
+      saved to browser storage or project files.
+    </p>
+  </section>
+
+  <section class="banner warning">
+    <h2>Automatic live trading</h2>
+    <label class="checkbox-row" for="liveTradingAcknowledgement">
+      <input id="liveTradingAcknowledgement" type="checkbox">
+      <span>I understand that this enables automatic live orders on my Deriv
+      real account. Planned risk is capped at 0.5% per trade and a 2% daily
+      loss limit; losses can exceed these estimates.</span>
+    </label>
+    <button id="applyLiveTradingButton" class="button" type="button">
+      Enable automatic live trading
+    </button>
+    <p class="small">
+      Each order requires fresh M5/M15/H1 agreement. The engine allows one
+      open XAUUSD position, uses a 1.5× M5 ATR stop and 2:1 target, and will
+      not retry rejected orders.
+    </p>
+    <p class="small">
+      The daily loss cap blocks new entries; it does not close an open
+      position. Use Disable/Disconnect or stop the local service to halt new
+      automated orders.
+    </p>
+  </section>
+
+  <section class="banner">
+    <div class="status-line">
+      <div>
+        <strong>Dashboard status:</strong>
+        <span id="connectionStatus">Connecting...</span>
+      </div>
+      <button
+       id="refreshButton"
+       class="button"
+       type="button"
+       aria-label="Refresh dashboard data">
+       Refresh now
+      </button>
     </div>
 
-    <img id="preview" alt="Chart Preview">
+    <p class="small">
+      Last dashboard check: <span id="lastUpdate">Not updated</span>
+    </p>
+    <p class="small">
+      Scanner generated at: <span id="generatedAt">Not available</span>
+    </p>
+    <p class="small">
+      Safety verification: <span id="safetyStatus">Not verified</span>
+    </p>
+  </section>
 
-    <button onclick="scanChart()">⚡ Scan & Analyze Chart</button>
+  <section class="banner">
+    <h2>Single-Timeframe Test: M15</h2>
+    <p class="small">This dashboard is currently displaying and validating M15 only. M5 and H1 remain in the scanner and project files but are hidden during this test.</p>
+    <p class="small">This is experimental analysis, not a trading recommendation. Live orders are possible only when automatic execution is enabled.</p>
+  </section>
 
-    <div id="resultBox">Upload a screenshot of your chart, then tap 'Scan & Analyze Chart'.</div>
-  </div>
+  <section class="banner">
+    <h2>Trade Exit Timer</h2>
+    <p class="small">Start this 30-minute reminder after opening a live or demo trade. You will be reminded at 25 minutes, then prompted to review the position at 30 minutes.</p>
+    <div id="tradeTimer" class="timer-display" role="timer" aria-live="off">30:00</div>
+    <div id="timerNotice" class="timer-notice" role="status" aria-live="polite">Timer not started. Open your demo trade first, then tap Start 30-minute timer.</div>
+    <div class="timer-actions">
+      <button id="startTimerButton" class="button" type="button">Start 30-minute timer</button>
+      <button id="resetTimerButton" class="button" type="button">Reset timer</button>
+    </div>
+    <p class="small">Reminder only: this timer does not monitor your MT5 position or send a broker order. Automatic trades use their attached Stop Loss and Take Profit. Timer state is saved in this browser on this device.</p>
+  </section>
 
-  <script>
-    const keyInput = document.getElementById('geminiKey');
-    if (localStorage.getItem('gemini_key')) {
-      keyInput.value = localStorage.getItem('gemini_key');
+  <section>
+    <h2>M15 analysis</h2>
+    <p class="muted small">
+      Only M15 is displayed. A signal is shown only when scanner output, safety flags, candle status, candle age and indicator values pass checks.
+    </p>
+
+    <div class="cards">
+
+      <article class="card" id="card-M5">
+        <div class="timeframe">M5</div>
+        <div class="muted small">5-minute candles</div>
+        <div class="signal wait">WAITING</div>
+        <p class="small status-detail">Waiting for data.</p>
+        <div class="metrics"></div>
+      </article>
+
+      <article class="card" id="card-M15">
+        <div class="timeframe">M15</div>
+        <div class="muted small">15-minute candles</div>
+        <div class="signal wait">WAITING</div>
+        <p class="small status-detail">Waiting for data.</p>
+        <div class="metrics"></div>
+      </article>
+
+      <article class="card" id="card-H1">
+        <div class="timeframe">H1</div>
+        <div class="muted small">1-hour candles</div>
+        <div class="signal wait">WAITING</div>
+        <p class="small status-detail">Waiting for data.</p>
+        <div class="metrics"></div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="banner">
+    <h2>Data and safety checks</h2>
+    <ul id="warnings">
+      <li>Waiting for scanner response.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Experimental analysis only. BUY, SELL and WAIT are not financial advice or
+    guarantees. Live trading can lose money. Verify all settings and broker
+    conditions independently before enabling automatic orders.
+  </footer>
+
+</main>
+
+<script>
+"use strict";
+const API_URL =
+  "/analysis";
+
+const REFRESH_INTERVAL_MS = 60000;
+const MAX_ANALYSIS_AGE_MINUTES = 20;
+
+// Reminder-only trade timer: 30-minute planned duration, 5-minute warning.
+const TRADE_TIMER_DURATION_MS = 30 * 60 * 1000;
+const TRADE_TIMER_WARNING_MS = 5 * 60 * 1000;
+const TRADE_TIMER_STORAGE_KEY = "goldScannerTradeExitTimerV1";
+let tradeTimerInterval = null;
+
+const tradeTimerDisplay = document.getElementById("tradeTimer");
+const timerNotice = document.getElementById("timerNotice");
+const startTimerButton = document.getElementById("startTimerButton");
+const resetTimerButton = document.getElementById("resetTimerButton");
+
+function readTradeTimer() {
+  try {
+    const raw = localStorage.getItem(TRADE_TIMER_STORAGE_KEY);
+    if (!raw) return null;
+    const state = JSON.parse(raw);
+    return Number.isFinite(state.startedAt) ? state : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveTradeTimer(state) {
+  try {
+    if (state) localStorage.setItem(TRADE_TIMER_STORAGE_KEY, JSON.stringify(state));
+    else localStorage.removeItem(TRADE_TIMER_STORAGE_KEY);
+  } catch (_) {
+    timerNotice.textContent = "Browser storage is unavailable. Keep this page open while using the timer.";
+  }
+}
+
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+}
+
+function updateTradeTimer() {
+  const state = readTradeTimer();
+
+  if (!state) {
+    tradeTimerDisplay.textContent = "30:00";
+    timerNotice.className = "timer-notice";
+    timerNotice.textContent = "Timer not started. Start it after a live or demo trade is open.";
+    startTimerButton.disabled = false;
+    startTimerButton.textContent = "Start 30-minute timer";
+    return;
+  }
+
+  const elapsed = Math.max(0, Date.now() - state.startedAt);
+  const remaining = TRADE_TIMER_DURATION_MS - elapsed;
+  tradeTimerDisplay.textContent = formatCountdown(remaining);
+  startTimerButton.disabled = true;
+  startTimerButton.textContent = "Timer running";
+
+  if (remaining <= 0) {
+    timerNotice.className = "timer-notice due";
+    timerNotice.textContent = "30 MINUTES REACHED — TIME TO REVIEW / CLOSE YOUR TRADE MANUALLY in MT5. This timer cannot close it for you.";
+  } else if (remaining <= TRADE_TIMER_WARNING_MS) {
+    timerNotice.className = "timer-notice warning";
+    timerNotice.textContent = "5-MINUTE EXIT REMINDER — Your planned 30-minute holding time is nearly complete. Review the position, SL, TP and market conditions.";
+  } else {
+    timerNotice.className = "timer-notice";
+    timerNotice.textContent = "Timer running. The 5-minute warning will appear when 25 minutes have elapsed.";
+  }
+}
+
+function startTradeTimer() {
+  if (readTradeTimer()) return;
+  saveTradeTimer({ startedAt: Date.now() });
+  updateTradeTimer();
+}
+
+function resetTradeTimer() {
+  saveTradeTimer(null);
+  updateTradeTimer();
+}
+
+startTimerButton.addEventListener("click", startTradeTimer);
+resetTimerButton.addEventListener("click", resetTradeTimer);
+updateTradeTimer();
+tradeTimerInterval = window.setInterval(updateTradeTimer, 1000);
+const TIMEFRAMES = ["M15"];
+
+const MAX_CANDLE_AGE_MINUTES = {
+  M5: 7,
+  M15: 20,
+  H1: 70
+};
+
+const EXPECTED_FEED = "BROKER MT5 MARKET DATA — DERIV";
+
+const $ = id => document.getElementById(id);
+
+const refreshButton = $("refreshButton");
+const connectionStatus = $("connectionStatus");
+const modeStatus = $("modeStatus");
+const autoTradingStatus = $("autoTradingStatus");
+const brokerConnectionStatus = $("brokerConnectionStatus");
+const dataSourceStatus = $("dataSourceStatus");
+const connectMt5Button = $("connectMt5Button");
+const disconnectMt5Button = $("disconnectMt5Button");
+const applyLiveTradingButton = $("applyLiveTradingButton");
+const mt5ConnectionNotice = $("mt5ConnectionNotice");
+const liveTradingAcknowledgement = $("liveTradingAcknowledgement");
+const localServiceOnly =
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost";
+const lastUpdate = $("lastUpdate");
+const generatedAt = $("generatedAt");
+const safetyStatus = $("safetyStatus");
+const warnings = $("warnings");
+
+let isRefreshing = false;
+let liveTradingRequested = false;
+
+function formatNumber(value) {
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number.toFixed(2)
+    : "—";
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString()
+    : "Invalid date";
+}
+
+function addWarning(message) {
+  const item = document.createElement("li");
+  item.textContent = message;
+  warnings.appendChild(item);
+}
+
+function setSignal(card, label, type) {
+  const element = card.querySelector(".signal");
+
+  element.textContent = label;
+  element.className = "signal " + (type || "wait");
+}
+
+function addMetric(container, label, value) {
+  const metric = document.createElement("div");
+  metric.className = "metric";
+
+  const metricLabel = document.createElement("span");
+  metricLabel.className = "metric-label";
+  metricLabel.textContent = label;
+
+  const metricValue = document.createElement("span");
+  metricValue.className = "metric-value";
+  metricValue.textContent = String(value);
+
+  metric.append(metricLabel, metricValue);
+  container.appendChild(metric);
+}
+
+/* Corrected function: all braces are now properly closed. */
+function showUnavailable(name, status, message) {
+  const card = $("card-" + name);
+  card.querySelector(".metrics").replaceChildren();
+
+  const safeStatus = String(status || "ERROR").toUpperCase();
+
+  const type = safeStatus === "STALE"
+    ? "stale"
+    : safeStatus === "WAIT" ? "wait" : "error";
+
+  setSignal(card, safeStatus + " — NO SIGNAL", type);
+
+  card.querySelector(".status-detail").textContent =
+    message || "Data did not pass required checks.";
+
+  const reason = card.querySelector(".signal-reason");
+
+  if (reason) {
+    reason.textContent =
+      "Why: Signal explanation unavailable because checks did not pass.";
+  }
+}
+
+function validateSafety(data) {
+  const tradingFlagsAreValid =
+    data.broker_mt5_connected === true &&
+    typeof data.trading_enabled === "boolean" &&
+    typeof data.automatic_order_execution === "boolean" &&
+    data.trading_enabled === data.automatic_order_execution &&
+    (
+      data.automatic_order_execution === false ||
+      (
+        data.account_authorized === true &&
+        data.account_mode === "REAL"
+      )
+    );
+
+  const sourceIsExpected =
+    data.feed_type === EXPECTED_FEED;
+
+  return {
+    valid: tradingFlagsAreValid && sourceIsExpected,
+    flagsAreValid: tradingFlagsAreValid,
+    sourceIsExpected
+  };
+}
+
+function validateFrame(name, frame, statusInfo, analysisIsOld) {
+  if (analysisIsOld) {
+    return {
+      valid: false,
+      status: "STALE",
+      message: "Scanner output is too old."
+    };
+  }
+
+  if (!frame || typeof frame !== "object") {
+    return {
+      valid: false,
+      status: "ERROR",
+      message: "No timeframe data is available."
+    };
+  }
+
+  const status = String(
+    typeof statusInfo === "string"
+      ? statusInfo
+      : statusInfo?.status || frame.status || ""
+  ).toUpperCase();
+
+  if (
+    status !== "FRESH" ||
+    String(frame.status || "").toUpperCase() !== "FRESH"
+  ) {
+    return {
+      valid: false,
+      status: status || "ERROR",
+      message: typeof statusInfo === "object" && statusInfo
+        ? statusInfo.message || "Timeframe has not passed scanner checks."
+        : "Timeframe has not passed scanner checks."
+    };
+  }
+
+  const age = Number(frame.age_minutes);
+
+  if (
+    !Number.isFinite(age) ||
+    age < 0 ||
+    age > MAX_CANDLE_AGE_MINUTES[name]
+  ) {
+    return {
+      valid: false,
+      status: "STALE",
+      message: "Candle age is outside the permitted limit."
+    };
+  }
+
+  const requiredValues = [
+    frame.close,
+    frame.ema20,
+    frame.ema50,
+    frame.rsi14,
+    frame.atr14,
+    frame.candles_used
+  ];
+
+  if (!requiredValues.every(value =>
+    value !== null &&
+    value !== undefined &&
+    Number.isFinite(Number(value))
+  )) {
+    return {
+      valid: false,
+      status: "ERROR",
+      message: "One or more indicator values are invalid."
+    };
+  }
+
+  if (
+    Number(frame.close) <= 0 ||
+    Number(frame.ema20) <= 0 ||
+    Number(frame.ema50) <= 0 ||
+    Number(frame.atr14) <= 0 ||
+    Number(frame.rsi14) < 0 ||
+    Number(frame.rsi14) > 100 ||
+    Number(frame.candles_used) < 55
+  ) {
+    return {
+      valid: false,
+      status: "ERROR",
+      message: "Indicator values failed sanity checks."
+    };
+  }
+
+  const signal = String(frame.signal || "").toUpperCase();
+
+  if (!["BUY", "SELL", "WAIT"].includes(signal)) {
+    return {
+      valid: false,
+      status: "ERROR",
+      message: "Unknown signal value."
+    };
+  }
+
+  return {
+    valid: true,
+    status: "FRESH",
+    message: "Dashboard checks passed."
+  };
+}
+
+function showFrame(name, frame) {
+  const card = $("card-" + name);
+  const metrics = card.querySelector(".metrics");
+  const detail = card.querySelector(".status-detail");
+
+  metrics.replaceChildren();
+
+  const signal = String(frame.signal).toUpperCase();
+
+  setSignal(card, "SIGNAL: " + signal, signal.toLowerCase());
+
+  detail.textContent =
+    "Validated · Closed candle: " +
+    formatDate(frame.latest_time_utc);
+
+  let reason = card.querySelector(".signal-reason");
+
+  if (!reason) {
+    reason = document.createElement("p");
+    reason.className = "small signal-reason";
+    detail.insertAdjacentElement("afterend", reason);
+  }
+
+  reason.textContent =
+    "Why: " + String(
+      frame.signal_reason || "No explanation supplied by scanner."
+    );
+
+  addMetric(metrics, "Close", formatNumber(frame.close));
+  addMetric(metrics, "EMA 20", formatNumber(frame.ema20));
+  addMetric(metrics, "EMA 50", formatNumber(frame.ema50));
+  addMetric(metrics, "RSI 14", formatNumber(frame.rsi14));
+  addMetric(metrics, "ATR 14", formatNumber(frame.atr14));
+  addMetric(metrics, "Candles used", frame.candles_used);
+
+  addMetric(
+    metrics,
+    "Candle age",
+    Number(frame.age_minutes).toFixed(1) + " min"
+  );
+}
+
+function showCombined(data, allFramesValid, safetyValid) {
+  const signalElement = $("combinedSignal");
+  const statusElement = $("combinedStatus");
+  const reasonElement = $("combinedReason");
+  const multi = data.multi_timeframe;
+
+  if (
+    !safetyValid ||
+    !allFramesValid ||
+    !multi ||
+    typeof multi !== "object"
+  ) {
+    signalElement.textContent = "WAIT";
+    signalElement.className = "signal wait";
+
+    statusElement.textContent =
+      "INCOMPLETE — checks did not all pass.";
+
+    reasonElement.textContent =
+      "Combined confirmation is withheld because required data or checks are missing.";
+
+    return;
+  }
+
+  const signal = String(multi.signal || "WAIT").toUpperCase();
+  const status = String(multi.status || "INCOMPLETE").toUpperCase();
+
+  if (!["BUY", "SELL", "WAIT"].includes(signal)) {
+    signalElement.textContent = "WAIT";
+    signalElement.className = "signal wait";
+
+    statusElement.textContent =
+      "INCOMPLETE — invalid combined signal.";
+
+    reasonElement.textContent =
+      "The scanner returned an unknown signal.";
+
+    return;
+  }
+
+  const frameSignals = TIMEFRAMES.map(name =>
+    String(data.timeframes[name].signal || "").toUpperCase()
+  );
+
+  const allAgree =
+    frameSignals.every(value => value === "BUY") ||
+    frameSignals.every(value => value === "SELL");
+
+  const expectedSignal = allAgree ? frameSignals[0] : "WAIT";
+
+  const safeSignal =
+    allAgree &&
+    signal === expectedSignal &&
+    status === "CONFIRMED"
+      ? expectedSignal
+      : "WAIT";
+
+  signalElement.textContent = safeSignal;
+  signalElement.className =
+    "signal " + safeSignal.toLowerCase();
+
+  statusElement.textContent =
+    safeSignal === "WAIT"
+      ? "NOT CONFIRMED — all timeframes do not agree."
+      : "CONFIRMED — all three timeframes agree.";
+
+  reasonElement.textContent = String(
+    multi.reason || "No additional reason supplied."
+  );
+}
+
+function applyConfirmationGate(data, checksPassed) {
+  const multi = data.multi_timeframe || {};
+  const confirmed =
+    checksPassed &&
+    multi.status === "CONFIRMED" &&
+    ["BUY", "SELL"].includes(String(multi.signal || "").toUpperCase());
+
+  for (const name of TIMEFRAMES) {
+    const frame = data.timeframes?.[name];
+    if (!frame || !["BUY", "SELL"].includes(String(frame.signal || "").toUpperCase())) {
+      continue;
     }
-    keyInput.addEventListener('input', () => {
-      localStorage.setItem('gemini_key', keyInput.value.trim());
+
+    const card = $("card-" + name);
+    const direction = String(frame.signal).toUpperCase();
+
+    if (!confirmed || direction !== String(multi.signal).toUpperCase()) {
+      setSignal(card, "WAIT — UNCONFIRMED (" + direction + ")", "wait");
+
+      const reason = card.querySelector(".signal-reason");
+      if (reason) {
+        reason.textContent =
+          "Directional setup only. Not an actionable signal: M5, M15 and H1 must all agree and pass every dashboard check.";
+      }
+    }
+  }
+}
+
+function renderWarnings(data, analysisIsOld, safety) {
+  warnings.replaceChildren();
+
+  addWarning("Feed: Deriv MT5 broker prices.");
+  addWarning(
+    "Broker MT5 connected: " +
+    (data.broker_mt5_connected === true ? "YES" : "NO")
+  );
+  addWarning("Account mode: " + String(data.account_mode || "UNKNOWN"));
+  addWarning(
+    "Live trading enabled: " +
+    (data.trading_enabled === true ? "YES" : "NO")
+  );
+  addWarning(
+    "Automatic execution: " +
+    (data.automatic_order_execution === true ? "YES" : "NO")
+  );
+  if (data.trade_execution && typeof data.trade_execution === "object") {
+    addWarning(
+      "Order engine: " +
+      String(data.trade_execution.status || "UNKNOWN") +
+      " — " +
+      String(data.trade_execution.message || "No status message.")
+    );
+  }
+  addWarning("Single-timeframe test view: M15 only. M5 and H1 remain in scanner data but are hidden here.");
+
+  if (!safety.valid) {
+    addWarning(
+      "SAFETY CHECK FAILED: Broker connection, live-account verification, or feed label is invalid."
+    );
+  }
+
+  if (data.experimental === true) {
+    addWarning("Experimental analysis only. Signals may be wrong.");
+  }
+
+  if (analysisIsOld) {
+    addWarning(
+      "Scanner output is stale. All timeframe signals are suppressed."
+    );
+  }
+
+  if (data.errors && typeof data.errors === "object") {
+    for (const [name, message] of Object.entries(data.errors)) {
+      addWarning(name + " issue: " + String(message));
+    }
+  }
+
+  if (
+    data.timeframe_status &&
+    typeof data.timeframe_status === "object"
+  ) {
+    for (const [name, info] of Object.entries(data.timeframe_status)) {
+      const status =
+        typeof info === "string" ? info : info?.status;
+
+      const message =
+        typeof info === "object" && info !== null
+          ? info.message
+          : null;
+
+      if (String(status || "").toUpperCase() !== "FRESH") {
+        addWarning(
+          name + " status: " +
+          String(message || status || "Unavailable")
+        );
+      }
+    }
+  }
+}
+
+async function postJson(path, payload) {
+  if (!localServiceOnly) {
+    throw new Error("Open the dashboard at http://127.0.0.1:5000 on the MT5 computer.");
+  }
+
+  const response = await fetch(path, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Local MT5 service rejected the request.");
+  }
+  return data;
+}
+
+async function connectToMt5() {
+  connectMt5Button.disabled = true;
+  mt5ConnectionNotice.textContent = "Connecting to Deriv MT5...";
+  try {
+    const result = await postJson("/connect", {
+      login: $("mt5Login").value.trim(),
+      server: $("mt5Server").value.trim(),
+      password: $("mt5Password").value
+    });
+    $("mt5Password").value = "";
+    mt5ConnectionNotice.textContent =
+      "Connected to " + result.server + " (" + result.account_mode +
+      "); trade permission " +
+      (result.trade_allowed ? "enabled" : "disabled") +
+      ". Credentials are held in memory only.";
+    await refreshDashboard();
+  } catch (error) {
+    $("mt5Password").value = "";
+    mt5ConnectionNotice.textContent =
+      error.message || "Could not connect to Deriv MT5.";
+  } finally {
+    connectMt5Button.disabled = false;
+  }
+}
+
+async function setLiveTrading() {
+  const enabled = !liveTradingRequested;
+  applyLiveTradingButton.disabled = true;
+  try {
+    const result = await postJson("/trading", {
+      enabled,
+      acknowledged: enabled && liveTradingAcknowledgement.checked
+    });
+    liveTradingRequested = enabled;
+    liveTradingAcknowledgement.checked = enabled;
+    mt5ConnectionNotice.textContent = result.message;
+    await refreshDashboard();
+  } catch (error) {
+    if (enabled) liveTradingAcknowledgement.checked = false;
+    mt5ConnectionNotice.textContent =
+      error.message || "Could not update live trading state.";
+  } finally {
+    applyLiveTradingButton.disabled = false;
+  }
+}
+
+async function disconnectMt5() {
+  disconnectMt5Button.disabled = true;
+  try {
+    const response = await fetch("/disconnect", {
+      method: "POST",
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      throw new Error("Local MT5 service could not disconnect.");
+    }
+    liveTradingAcknowledgement.checked = false;
+    $("mt5Password").value = "";
+    mt5ConnectionNotice.textContent =
+      "Disconnected. Automatic live trading is disabled.";
+    await refreshDashboard();
+  } catch (error) {
+    mt5ConnectionNotice.textContent =
+      error.message || "Could not disconnect from Deriv MT5.";
+  } finally {
+    disconnectMt5Button.disabled = false;
+  }
+}
+
+async function refreshDashboard() {
+  if (isRefreshing) return;
+
+  isRefreshing = true;
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Refreshing...";
+  connectionStatus.textContent = "Checking API...";
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    15000
+  );
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "Accept": "application/json"
+      },
+      signal: controller.signal
     });
 
-    let base64Image = null;
-
-    function previewImage() {
-      const file = document.getElementById('chartInput').files[0];
-      if (!file) return;
-
-      document.getElementById('uploadText').innerText = "✓ Screenshot Loaded: " + file.name;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const preview = document.getElementById('preview');
-        preview.src = e.target.result;
-        preview.style.display = "block";
-        base64Image = e.target.result.split(',')[1];
-      };
-      reader.readAsDataURL(file);
+    if (!response.ok) {
+      throw new Error("API returned HTTP " + response.status);
     }
 
-    async function scanChart() {
-      const apiKey = document.getElementById('geminiKey').value.trim();
-      const resultBox = document.getElementById('resultBox');
+    const data = await response.json();
 
-      if (!apiKey) {
-        alert("Please paste your Google AI Studio key first!");
-        return;
-      }
-      if (!base64Image) {
-        alert("Please upload a chart screenshot first!");
-        return;
-      }
+    if (!data || typeof data !== "object") {
+      throw new Error("Invalid API response.");
+    }
 
-      resultBox.innerHTML = "<span class='status'>Analyzing chart with Gemini 3.8 Flash...</span>";
+    const executionArmed =
+      data.automatic_order_execution === true;
+    liveTradingRequested =
+      data.live_trading_requested === true;
+    liveTradingAcknowledgement.checked = liveTradingRequested;
+    applyLiveTradingButton.textContent = liveTradingRequested
+      ? "Disable automatic live trading"
+      : "Enable automatic live trading";
+    modeStatus.textContent = executionArmed
+      ? "LIVE AUTOMATIC TRADING ARMED"
+      : liveTradingRequested
+        ? "LIVE TRADING REQUESTED · NOT ARMED"
+        : "AUTOMATIC TRADING DISABLED";
+    autoTradingStatus.textContent = executionArmed
+      ? "ENABLED — LIVE ORDERS MAY BE SENT"
+      : liveTradingRequested
+        ? "REQUESTED — WAITING FOR MT5 VERIFICATION"
+        : "NOT ARMED";
+    brokerConnectionStatus.textContent =
+      data.broker_mt5_connected === true
+        ? "CONNECTED"
+        : "NOT CONNECTED";
+    dataSourceStatus.textContent =
+      data.feed_type === EXPECTED_FEED
+        ? "Deriv MT5 broker feed"
+        : String(data.feed_type || "Unknown");
 
-      const promptText = `
-You are an expert forex & synthetic index trader. Analyze this chart screenshot thoroughly:
-1. Current Trend (Uptrend, Downtrend, or Ranging).
-2. Key Support and Resistance levels visible on the chart.
-3. Important Candlestick patterns or structure.
-4. Recommendation: CLEAR SIGNAL (BUY, SELL, or WAIT).
-5. Exact suggested Entry price, Stop Loss (SL), and Take Profit (TP).
-6. Risk to Reward ratio.
-Format your answer clearly with bullet points and bold headers.
-      `;
+    lastUpdate.textContent = new Date().toLocaleString();
+    generatedAt.textContent =
+      formatDate(data.generated_at_utc);
 
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: promptText },
-                {
-                  inline_data: {
-                    mime_type: "image/jpeg",
-                    data: base64Image
-                  }
-                }
-              ]
-            }]
-          })
-        });
+    const generatedEpoch =
+      Date.parse(data.generated_at_utc || "");
 
-        const data = await response.json();
+    const analysisAge = Number.isFinite(generatedEpoch)
+      ? (Date.now() - generatedEpoch) / 60000
+      : Infinity;
 
-        if (data.error) {
-          resultBox.innerHTML = `<span style="color:#f87171;">Error: ${data.error.message}</span>`;
-          return;
-        }
+    const analysisIsOld =
+      analysisAge < 0 ||
+      analysisAge > MAX_ANALYSIS_AGE_MINUTES;
 
-        const analysis = data.candidates[0].content.parts[0].text;
-        resultBox.innerText = analysis;
+    const safety = validateSafety(data);
 
-      } catch (err) {
-        resultBox.innerHTML = `<span style="color:#f87171;">Failed to connect. Check internet connection.</span>`;
+    safetyStatus.textContent = safety.valid
+      ? "Passed"
+      : "FAILED — SIGNALS SUPPRESSED";
+
+    safetyStatus.className =
+      safety.valid ? "good" : "bad";
+
+    let allFramesValid = true;
+
+    for (const name of TIMEFRAMES) {
+      const frame = data.timeframes?.[name];
+      const statusInfo = data.timeframe_status?.[name];
+
+      const validation = validateFrame(
+        name,
+        frame,
+        statusInfo,
+        analysisIsOld
+      );
+
+      if (!safety.valid) {
+        allFramesValid = false;
+
+        showUnavailable(
+          name,
+          "ERROR",
+          "Safety verification failed. Signal suppressed."
+        );
+
+      } else if (!validation.valid) {
+        allFramesValid = false;
+
+        showUnavailable(
+          name,
+          validation.status,
+          validation.message
+        );
+
+      } else {
+        showFrame(name, frame);
       }
     }
-  </script>
+
+    const allChecksPassed =
+      allFramesValid && !analysisIsOld && safety.valid;
+
+    renderWarnings(data, analysisIsOld, safety);
+
+    connectionStatus.textContent =
+      !safety.valid
+        ? "API reached · safety verification failed"
+        : analysisIsOld
+          ? "API reached · scanner data is stale"
+          : "API reached · checks completed";
+
+    connectionStatus.className =
+      !safety.valid || analysisIsOld
+        ? "yellow"
+        : "good";
+
+  } catch (error) {
+    connectionStatus.textContent = "Connection failed";
+    connectionStatus.className = "bad";
+    modeStatus.textContent = "AUTOMATIC TRADING STATUS UNKNOWN";
+    autoTradingStatus.textContent = "NOT VERIFIED";
+    brokerConnectionStatus.textContent = "NOT CONNECTED";
+    dataSourceStatus.textContent = "Unavailable";
+
+    generatedAt.textContent = "Not available";
+    safetyStatus.textContent = "Not verified";
+    safetyStatus.className = "bad";
+
+    for (const name of TIMEFRAMES) {
+      showUnavailable(
+        name,
+        "ERROR",
+        error.name === "AbortError"
+          ? "API request timed out after 15 seconds."
+          : error.message || "Could not retrieve scanner data."
+      );
+    }
+
+    warnings.replaceChildren();
+
+    addWarning(
+      "Could not load scanner API. Check the service and endpoint."
+    );
+
+    addWarning(
+      error.name === "AbortError"
+        ? "The API request timed out."
+        : error.message || "Unknown connection error."
+    );
+
+    $("connectionStatus").textContent = "Connection failed";
+
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Refresh now";
+  }
+}
+
+window.refreshDashboard = refreshDashboard;
+refreshButton.addEventListener("click", refreshDashboard);
+connectMt5Button.addEventListener("click", connectToMt5);
+disconnectMt5Button.addEventListener("click", disconnectMt5);
+applyLiveTradingButton.addEventListener("click", setLiveTrading);
+
+if (!localServiceOnly) {
+  modeStatus.textContent = "OPEN ON THE MT5 COMPUTER";
+  autoTradingStatus.textContent = "LOCAL SERVICE REQUIRED";
+  brokerConnectionStatus.textContent = "NOT CONNECTED";
+  mt5ConnectionNotice.textContent =
+    "For security, enter Deriv credentials only at http://127.0.0.1:5000 on the MT5 computer.";
+  connectMt5Button.disabled = true;
+  disconnectMt5Button.disabled = true;
+  applyLiveTradingButton.disabled = true;
+  $("mt5Login").disabled = true;
+  $("mt5Server").disabled = true;
+  $("mt5Password").disabled = true;
+  liveTradingAcknowledgement.disabled = true;
+}
+
+refreshDashboard();
+setInterval(refreshDashboard, REFRESH_INTERVAL_MS);
+
+</script>
 </body>
 </html>

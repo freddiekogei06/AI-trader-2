@@ -1,0 +1,184 @@
+name: PR3 Synthetic Recovery Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run unit tests, create a synthetic seed artifact, or verify a prior run"
+        required: true
+        type: choice
+        options:
+          - tests
+          - seed
+          - verify
+        default: tests
+      seed_run_id:
+        description: "Successful seed run ID (verify mode only)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: pr3-synthetic-recovery-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Check out the exact PR #3 implementation
+        uses: actions/checkout@v5
+        with:
+          ref: e2803e51bd956f0ed7d42520511f4fcaec1c7489
+          path: pr3-source
+          persist-credentials: false
+
+      - name: Check out this validation workflow and tests
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: validation-harness
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install only the test runtime dependencies
+        run: python -m pip install --disable-pip-version-check "pandas==2.2.3" "requests==2.32.3"
+
+      - name: Run synthetic recovery tests against pinned PR #3 code
+        env:
+          PR3_SOURCE_DIR: ${{ github.workspace }}/pr3-source
+        run: |
+          python -m unittest discover -s validation-harness -p "test_pr3_recovery_validation.py" -v
+
+      - name: Validate seed run ID before any cross-run lookup
+        if: ${{ inputs.mode == 'verify' }}
+        env:
+          SEED_RUN_ID: ${{ inputs.seed_run_id }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          value = os.environ.get("SEED_RUN_ID", "")
+          if not re.fullmatch(r"[0-9]{1,20}", value):
+              raise SystemExit("seed_run_id must contain 1-20 decimal digits.")
+          PY
+
+      - name: Verify seed run belongs to this workflow and succeeded
+        if: ${{ inputs.mode == 'verify' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED_RUN_ID: ${{ inputs.seed_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SEED_RUN_ID" > "$RUNNER_TEMP/seed-run.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/seed-run.json").read_text())
+          assert run.get("path", "").split("@", 1)[0] == ".github/workflows/pr3-recovery-validation.yml", "Seed run is from a different workflow."
+          assert run.get("event") == "workflow_dispatch", "Seed run was not manually dispatched."
+          assert run.get("conclusion") == "success", "Seed run did not succeed."
+          assert run.get("head_repository", {}).get("full_name") == os.environ["GITHUB_REPOSITORY"], "Seed run belongs to another repository."
+          PY
+
+      - name: Download the exact synthetic artifact from the seed run
+        if: ${{ inputs.mode == 'verify' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: pr3-recovery-synthetic-${{ inputs.seed_run_id }}
+          run-id: ${{ inputs.seed_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pr3-recovery-seed
+
+      - name: Verify downloaded artifact contents without executing them
+        if: ${{ inputs.mode == 'verify' }}
+        env:
+          SEED_RUN_ID: ${{ inputs.seed_run_id }}
+          ARTIFACT_DIR: ${{ runner.temp }}/pr3-recovery-seed
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["ARTIFACT_DIR"]).resolve()
+          file = root / "state.json"
+          if not file.is_file() or file.is_symlink() or file.resolve().parent != root:
+              raise SystemExit("Expected regular state.json artifact was not found.")
+          if {p.name for p in root.iterdir()} != {"state.json"}:
+              raise SystemExit("Unexpected files in the downloaded artifact.")
+          state = json.loads(file.read_text(encoding="utf-8"))
+          assert state.get("schema_version") == 1
+          assert state.get("fixture_id") == "pr3-synthetic-recovery-v1"
+          assert str(state.get("seed_run_id")) == os.environ["SEED_RUN_ID"]
+          assert state.get("cursor") == "2026-01-01T00:00:00+00:00"
+          assert state.get("journal", {}).get("last_processed_candle_close_utc") == state["cursor"]
+          assert state.get("summary", {}).get("complete") is True
+          for key in ("trading_enabled", "automatic_order_execution", "real_trading_enabled"):
+              assert state.get("journal", {}).get(key) is False
+              assert state.get("summary", {}).get(key) is False
+          assert state.get("journal", {}).get("trades") == []
+          assert state.get("summary", {}).get("sample_type") == "synthetic"
+          print("PASS: synthetic journal and summary survived a separate workflow run.")
+          PY
+
+      - name: Create a synthetic cross-run persistence fixture
+        if: ${{ inputs.mode == 'seed' }}
+        env:
+          SEED_RUN_ID: ${{ github.run_id }}
+          OUTPUT_DIR: ${{ runner.temp }}/pr3-recovery-seed-output
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["OUTPUT_DIR"])
+          root.mkdir(parents=True, exist_ok=True)
+          cursor = "2026-01-01T00:00:00+00:00"
+          flags = {
+              "trading_enabled": False,
+              "automatic_order_execution": False,
+              "real_trading_enabled": False,
+          }
+          state = {
+              "schema_version": 1,
+              "fixture_id": "pr3-synthetic-recovery-v1",
+              "seed_run_id": os.environ["SEED_RUN_ID"],
+              "cursor": cursor,
+              "journal": {
+                  "last_processed_candle_close_utc": cursor,
+                  "signal_records": [],
+                  "pending_signals": [],
+                  "trades": [],
+                  **flags,
+              },
+              "summary": {
+                  "complete": True,
+                  "sample_type": "synthetic",
+                  **flags,
+              },
+          }
+          (root / "state.json").write_text(
+              json.dumps(state, sort_keys=True, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload synthetic state for seven-day cross-run verification
+        if: ${{ inputs.mode == 'seed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr3-recovery-synthetic-${{ github.run_id }}
+          path: ${{ runner.temp }}/pr3-recovery-seed-output/state.json
+          if-no-files-found: error
+          retention-days: 7

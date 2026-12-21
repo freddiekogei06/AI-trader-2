@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>Gold Signal Scanner</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263850;--text:#edf4ff;--muted:#9aabc2;--blue:#65b8ff;--green:#48d6a0;--red:#ff7185;--amber:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0a1627,#07101c 65%);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}.brand{display:flex;align-items:center;gap:10px}.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#153555;color:var(--blue);font-size:22px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.title{font-size:20px;font-weight:750;letter-spacing:-.03em}.pill{border:1px solid #66502b;background:#302719;color:var(--amber);padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.card{background:linear-gradient(145deg,var(--panel),#0d192a);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 12px 28px #0002}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.small{font-size:12px}.price{font-size:29px;font-weight:800;letter-spacing:-.04em;margin:8px 0 4px}.status{font-size:12px;color:var(--amber);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:var(--amber);border-radius:50%;display:inline-block}.signal{margin-top:15px;padding:17px;border-radius:14px;border:1px solid var(--line);background:#0a1524}.signalname{font-size:26px;font-weight:850;letter-spacing:.03em}.wait{color:var(--amber)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:13px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}.metric .label{font-size:11px;color:var(--muted);margin-bottom:8px}.metric .value{font-size:18px;font-weight:750;overflow-wrap:anywhere}.section{font-size:14px;font-weight:750;margin:0 0 13px}.field{margin:12px 0}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}input,select,button{font:inherit}input,select{width:100%;background:#081421;border:1px solid #314761;border-radius:10px;padding:12px;color:var(--text);outline:none}button{border:0;border-radius:11px;padding:13px 15px;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:#06111f;width:100%;margin-top:5px}.secondary{background:#1b2c42;color:var(--text);border:1px solid #314761}.notice{font-size:12px;line-height:1.55;color:var(--muted);padding:12px;border-radius:12px;background:#0a1524;border:1px solid var(--line)}.notice strong{color:var(--amber)}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.level{background:#0a1524;border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center}.level b{display:block;font-size:14px;margin-top:5px}.footer{text-align:center;color:#6f829b;font-size:11px;margin:20px 0 5px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.price{font-size:36px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">⌁</div><div><div class="eyebrow">Market assistant</div><div class="title">Gold Signal Scanner</div></div></div><div class="pill">READ-ONLY DEMO</div></header>
+
+<section class="card">
+ <div class="row"><div><div class="eyebrow">Instrument label</div><div style="font-size:18px;font-weight:800;margin-top:4px">Gold · XAU/USD reference</div></div><div class="pill" id="tfBadge">DAILY</div></div>
+ <div class="price" id="price">—</div>
+ <div class="muted small" id="priceUnit">USD per troy ounce · external reference</div>
+ <div class="status" style="margin-top:8px"><span class="dot" id="statusDot"></span><span id="feedStatus">Waiting for data file</span></div>
+ <div class="signal"><div class="eyebrow">Trend observation · not a trade instruction</div><div class="signalname wait" id="signal">WAIT</div><div class="muted small" id="signalReason">Load a verified analysis JSON file. No trade signal is active.</div></div>
+ <p class="muted small" id="updated">No analysis loaded.</p>
+</section>
+
+<section class="card"><h2 class="section">Historical indicator metrics</h2><div class="grid">
+<div class="metric"><div class="label">EMA 20</div><div class="value" id="ema20">—</div></div>
+<div class="metric"><div class="label">EMA 50</div><div class="value" id="ema50">—</div></div>
+<div class="metric"><div class="label">RSI (14)</div><div class="value" id="rsi">—</div></div>
+<div class="metric"><div class="label">ATR (14)</div><div class="value" id="atr">—</div></div>
+</div></section>
+
+<section class="card"><h2 class="section">Volume Profile · unavailable</h2><div class="levels"><div class="level"><span class="muted small">VAL</span><b>—</b></div><div class="level"><span class="muted small">POC</span><b>—</b></div><div class="level"><span class="muted small">VAH</span><b>—</b></div></div><p class="muted small" style="line-height:1.55;margin-bottom:0">Not calculated: this historical source does not provide broker tick-volume candles. No volume levels are fabricated.</p></section>
+
+<section class="card"><h2 class="section">Load analysis from Colab</h2>
+<div class="notice"><strong>Read-only setup.</strong> This page cannot directly read your Google Colab notebook. Export the analysis as a JSON file from Colab, then load it here. This page does not connect to MT5 and cannot place orders.</div>
+<div class="field"><label for="analysisFile">Select exported analysis JSON</label><input id="analysisFile" type="file" accept=".json,application/json"></div>
+<button class="primary" id="loadBtn">Load analysis file</button><p id="loadMessage" class="muted small" aria-live="polite"></p>
+</section>
+
+<section class="card"><h2 class="section">Connection and timeframe status</h2>
+<div class="field"><label for="symbol">Symbol label</label><input id="symbol" value="XAUUSD (external reference)" readonly></div>
+<div class="field"><label for="timeframe">Verified analysis timeframe</label><select id="timeframe"><option selected>Daily history</option><option disabled>M1 · unavailable until genuine M1 candles exist</option><option disabled>M5 · unavailable until genuine M5 candles exist</option><option disabled>M15 · unavailable until genuine M15 candles exist</option><option disabled>H1 · unavailable until genuine H1 candles exist</option></select></div>
+<div class="notice">✓ External historical data is labelled<br>✓ Daily indicators only until genuine intraday candles are available<br>✓ MT5 broker feed: NOT CONNECTED<br>✓ Automatic order execution: DISABLED<br>✓ Do not enter broker passwords, tokens, or credentials</div>
+</section>
+<section class="card"><h2 class="section">Safety checklist</h2><div class="notice">This is a testing dashboard, not financial advice. Historical indicators can be wrong, delayed, or different from your broker's quote. No profits are guaranteed. All trading remains disabled.</div></section>
+<div class="footer">Gold Signal Scanner · Read-only prototype · External data is not your broker's MT5 quote</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function setText(id, value) { $(id).textContent = value; }
+function money(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function validNumber(value) { return typeof value === "number" && Number.isFinite(value); }
+function renderAnalysis(d) {
+  if (!d || d.feed_type !== "EXTERNAL GOLD HISTORY" || d.timeframe !== "DAILY") {
+    throw new Error("Unsupported file. Expected DAILY analysis with feed_type EXTERNAL GOLD HISTORY.");
+  }
+  const fields = ["close", "ema20", "ema50", "rsi14", "atr14"];
+  for (const f of fields) {
+    if (!validNumber(d[f])) throw new Error("Missing or invalid numeric field: " + f);
+  }
+  if (!Number.isInteger(d.observations) || d.observations < 50) {
+    throw new Error("Expected at least 50 validated historical observations.");
+  }
+  setText("price", money(d.close));
+  setText("ema20", money(d.ema20));
+  setText("ema50", money(d.ema50));
+  setText("rsi", d.rsi14.toFixed(2));
+  setText("atr", money(d.atr14));
+  setText("tfBadge", "DAILY");
+  setText("feedStatus", "External historical data loaded · not MT5");
+  setText("updated", "Latest observation: " + String(d.latest_date || "unknown") + " · Exported: " + String(d.exported_at || "unknown"));
+  if (d.ema20 < d.ema50) {
+    setText("signal", "BEARISH TREND");
+    $("signal").className = "signalname";
+    $("signal").style.color = "var(--red)";
+    setText("signalReason", "EMA 20 is below EMA 50 in the daily external history. This is a trend observation, not a sell instruction.");
+  } else if (d.ema20 > d.ema50) {
+    setText("signal", "BULLISH TREND");
+    $("signal").className = "signalname";
+    $("signal").style.color = "var(--green)";
+    setText("signalReason", "EMA 20 is above EMA 50 in the daily external history. This is a trend observation, not a buy instruction.");
+  } else {
+    setText("signal", "MIXED TREND");
+    $("signal").className = "signalname wait";
+    $("signal").style.color = "";
+    setText("signalReason", "EMA 20 equals EMA 50. No trade instruction is generated.");
+  }
+  $("statusDot").style.background = "var(--green)";
+  setText("loadMessage", "Analysis loaded successfully. Trading remains disabled.");
+}
+$("loadBtn").addEventListener("click", async () => {
+  const file = $("analysisFile").files && $("analysisFile").files[0];
+  if (!file) { setText("loadMessage", "Choose the JSON file exported from Colab first."); return; }
+  try {
+    const d = JSON.parse(await file.text());
+    renderAnalysis(d);
+  } catch (e) {
+    setText("loadMessage", "Could not load analysis: " + e.message);
+    setText("feedStatus", "Analysis not loaded");
+    $("statusDot").style.background = "var(--amber)";
+  }
+});
+</script>
+</body>
+</html>

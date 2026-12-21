@@ -1,0 +1,41 @@
+name: Market Quality Historical Comparison
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout market-quality research branch
+        uses: actions/checkout@v5
+        with:
+          ref: market-quality-research
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install requests pandas websocket-client
+
+      - name: Run research comparison tests
+        run: python -m unittest -v test_market_quality_comparison.py test_market_quality.py
+
+      - name: Run historical baseline vs filtered comparison
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python market_quality_comparison.py
+
+      - name: Upload comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-quality-comparison-report
+          path: market_quality_comparison.json
+          if-no-files-found: error
+          retention-days: 14

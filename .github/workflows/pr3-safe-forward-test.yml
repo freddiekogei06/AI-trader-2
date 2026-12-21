@@ -1,0 +1,107 @@
+name: Temporary PR #3 Safe Forward Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-pr3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Check out PR #3 commit under test
+        uses: actions/checkout@v5
+        with:
+          ref: 3617da0dcaf55f2914a3ece3a25695d112de5240
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run project tests
+        run: python -m unittest discover -v
+
+      - name: Run deterministic in-memory forward simulation
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timedelta, timezone
+
+          import forward_trade_journal as journal
+
+          safety_flags = {
+              "trading_enabled": False,
+              "automatic_order_execution": False,
+              "real_trading_enabled": False,
+          }
+          assert journal.SAFETY_FLAGS == safety_flags
+
+          start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+          state = journal.new_journal(now=start)
+
+          def candle(offset, high, low, close):
+              timestamp = start + timedelta(minutes=5 * offset)
+              return {
+                  "timestamp": timestamp,
+                  "end_time": timestamp + timedelta(minutes=5),
+                  "open": 100.0,
+                  "high": high,
+                  "low": low,
+                  "close": close,
+              }
+
+          def signal(offset, proposal):
+              timestamp = start + timedelta(minutes=5 * offset)
+              close_time = timestamp + timedelta(minutes=5)
+              return {
+                  "signal_id": journal.utc_iso(close_time),
+                  "feed": journal.FEED_LABEL,
+                  "timeframe": "M5",
+                  "candle_timestamp_utc": journal.utc_iso(timestamp),
+                  "candle_close_utc": journal.utc_iso(close_time),
+                  "candle": {
+                      "open": 100.0,
+                      "high": 101.0,
+                      "low": 99.0,
+                      "close": 100.0,
+                  },
+                  "baseline_proposal": proposal,
+                  "filtered_proposal": proposal,
+                  "market_quality_decision": (
+                      "PASS_FOR_TESTING" if proposal != "WAIT" else "REJECT_WAIT"
+                  ),
+                  "market_quality_reason": "synthetic workflow smoke test",
+                  "market_quality_checks": {},
+                  "filter_score": 5,
+                  "indicators": {"atr14": 10.0},
+                  "baseline_trade_status": None,
+                  "filtered_trade_status": None,
+              }
+
+          journal.process_closed_candle(
+              state, candle(0, 105.0, 95.0, 101.0), signal(0, "BUY"), 288
+          )
+          journal.process_closed_candle(
+              state, candle(1, 105.0, 95.0, 101.0), signal(1, "WAIT"), 288
+          )
+          journal.process_closed_candle(
+              state, candle(2, 121.0, 95.0, 119.0), signal(2, "WAIT"), 288
+          )
+
+          assert len(state["trades"]) == 2, state["trades"]
+          assert all(
+              trade["outcome"] == "TAKE_PROFIT" for trade in state["trades"]
+          ), state["trades"]
+          summary = journal.summarize(state)
+          assert all(summary[name] is False for name in safety_flags), summary
+          print("Synthetic BUY outcomes:", [t["outcome"] for t in state["trades"]])
+          print("Safety flags:", {name: summary[name] for name in safety_flags})
+          PY

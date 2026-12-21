@@ -1,0 +1,782 @@
+{
+  "project": "Gold Signal Scanner \u2014 SELL-only forward paper test",
+  "feed": "Twelve Data XAU/USD \u2014 EXTERNAL MARKET DATA, NOT BROKER MT5",
+  "experimental": true,
+  "execution": "SIMULATED ONLY \u2014 NO ORDERS",
+  "generated_at_utc": "2026-12-20T22:52:52.569647+00:00",
+  "duration_days": 30,
+  "strategy": "SELL only; M5 confirmed by last fully closed M15 and H1",
+  "state": {
+    "version": 1,
+    "started_at_utc": "2026-11-12T21:11:52.395612+00:00",
+    "ends_at_utc": "2026-12-12T21:11:52.395612+00:00",
+    "status": "COMPLETE",
+    "last_processed_m5_close_utc": "2026-12-12T17:55:00+00:00",
+    "open_trade": null,
+    "trades": [
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-13T13:10:00+00:00",
+        "signal_candle_close_utc": "2026-11-13T13:15:00+00:00",
+        "entry_time_utc": "2026-11-13T13:15:00+00:00",
+        "entry": 3887.28332,
+        "stop_loss": 3890.44441,
+        "take_profit": 3880.96114,
+        "risk_distance": 3.1610878185342908,
+        "signal_indicators": {
+          "close": 3887.37926,
+          "ema20": 3890.8384629109155,
+          "ema50": 3892.417861181241,
+          "rsi14": 40.97429458615517,
+          "atr14": 3.1610878185342908,
+          "ema_separation_atr": 0.49963758079256754
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-13T13:55:00+00:00",
+        "exit_price": 3880.96114,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-13T19:10:00+00:00",
+        "signal_candle_close_utc": "2026-11-13T19:15:00+00:00",
+        "entry_time_utc": "2026-11-13T19:15:00+00:00",
+        "entry": 3879.42282,
+        "stop_loss": 3882.57083,
+        "take_profit": 3873.1268,
+        "risk_distance": 3.1480086561240483,
+        "signal_indicators": {
+          "close": 3879.53295,
+          "ema20": 3881.997486662836,
+          "ema50": 3882.533159162959,
+          "rsi14": 45.37606153160684,
+          "atr14": 3.1480086561240483,
+          "ema_separation_atr": 0.17016233391888727
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-13T20:00:00+00:00",
+        "exit_price": 3873.1268,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-13T22:40:00+00:00",
+        "signal_candle_close_utc": "2026-11-13T22:45:00+00:00",
+        "entry_time_utc": "2026-11-13T22:45:00+00:00",
+        "entry": 3874.44024,
+        "stop_loss": 3876.79762,
+        "take_profit": 3869.72548,
+        "risk_distance": 2.3573791521924248,
+        "signal_indicators": {
+          "close": 3874.42384,
+          "ema20": 3875.2440732330742,
+          "ema50": 3876.9182722464134,
+          "rsi14": 47.79775583029484,
+          "atr14": 2.3573791521924248,
+          "ema_separation_atr": 0.710195053596745
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-15T14:15:00+00:00",
+        "exit_price": 3876.79762,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-16T07:20:00+00:00",
+        "signal_candle_close_utc": "2026-11-16T07:25:00+00:00",
+        "entry_time_utc": "2026-11-16T07:25:00+00:00",
+        "entry": 3851.69549,
+        "stop_loss": 3857.46307,
+        "take_profit": 3840.16033,
+        "risk_distance": 5.767581504426688,
+        "signal_indicators": {
+          "close": 3851.37828,
+          "ema20": 3852.2290642866346,
+          "ema50": 3859.3235375786426,
+          "rsi14": 46.31932541152979,
+          "atr14": 5.767581504426688,
+          "ema_separation_atr": 1.2300603444550962
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-16T12:40:00+00:00",
+        "exit_price": 3857.46307,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-16T17:40:00+00:00",
+        "signal_candle_close_utc": "2026-11-16T17:45:00+00:00",
+        "entry_time_utc": "2026-11-16T17:45:00+00:00",
+        "entry": 3861.8758,
+        "stop_loss": 3865.6325,
+        "take_profit": 3854.36241,
+        "risk_distance": 3.756697212960424,
+        "signal_indicators": {
+          "close": 3861.80027,
+          "ema20": 3864.818399109196,
+          "ema50": 3865.853253275123,
+          "rsi14": 44.28124378058689,
+          "atr14": 3.756697212960424,
+          "ema_separation_atr": 0.27546914410792755
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-17T04:05:00+00:00",
+        "exit_price": 3865.6325,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-17T10:55:00+00:00",
+        "signal_candle_close_utc": "2026-11-17T11:00:00+00:00",
+        "entry_time_utc": "2026-11-17T11:00:00+00:00",
+        "entry": 3853.66206,
+        "stop_loss": 3856.73035,
+        "take_profit": 3847.52548,
+        "risk_distance": 3.0682914871242972,
+        "signal_indicators": {
+          "close": 3853.61968,
+          "ema20": 3859.332347758702,
+          "ema50": 3864.3580887162207,
+          "rsi14": 35.66003338092737,
+          "atr14": 3.0682914871242972,
+          "ema_separation_atr": 1.6379607278541455
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-17T18:35:00+00:00",
+        "exit_price": 3856.73035,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-18T00:15:00+00:00",
+        "signal_candle_close_utc": "2026-11-18T00:20:00+00:00",
+        "entry_time_utc": "2026-11-18T00:20:00+00:00",
+        "entry": 3840.00721,
+        "stop_loss": 3843.84923,
+        "take_profit": 3832.32317,
+        "risk_distance": 3.8420219662942334,
+        "signal_indicators": {
+          "close": 3840.39978,
+          "ema20": 3847.9400957765165,
+          "ema50": 3850.0726353943596,
+          "rsi14": 34.10115716074287,
+          "atr14": 3.8420219662942334,
+          "ema_separation_atr": 0.55505659169878
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-18T02:55:00+00:00",
+        "exit_price": 3832.32317,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-18T15:40:00+00:00",
+        "signal_candle_close_utc": "2026-11-18T15:45:00+00:00",
+        "entry_time_utc": "2026-11-18T15:45:00+00:00",
+        "entry": 3755.04646,
+        "stop_loss": 3760.78179,
+        "take_profit": 3743.57579,
+        "risk_distance": 5.735332688242786,
+        "signal_indicators": {
+          "close": 3755.22156,
+          "ema20": 3762.7487419814015,
+          "ema50": 3765.521155084649,
+          "rsi14": 39.74112213612287,
+          "atr14": 5.735332688242786,
+          "ema_separation_atr": 0.4833918543087634
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-18T17:05:00+00:00",
+        "exit_price": 3743.57579,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-19T14:25:00+00:00",
+        "signal_candle_close_utc": "2026-11-19T14:30:00+00:00",
+        "entry_time_utc": "2026-11-19T14:30:00+00:00",
+        "entry": 3707.63285,
+        "stop_loss": 3711.94437,
+        "take_profit": 3699.0098,
+        "risk_distance": 4.311524881099553,
+        "signal_indicators": {
+          "close": 3709.09728,
+          "ema20": 3713.765137474669,
+          "ema50": 3718.726134269654,
+          "rsi14": 40.05031345991502,
+          "atr14": 4.311524881099553,
+          "ema_separation_atr": 1.1506362439731153
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-19T16:20:00+00:00",
+        "exit_price": 3699.0098,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-20T12:40:00+00:00",
+        "signal_candle_close_utc": "2026-11-20T12:45:00+00:00",
+        "entry_time_utc": "2026-11-20T12:45:00+00:00",
+        "entry": 3570.19222,
+        "stop_loss": 3574.76614,
+        "take_profit": 3561.04438,
+        "risk_distance": 4.573919044646544,
+        "signal_indicators": {
+          "close": 3570.15756,
+          "ema20": 3577.149753240525,
+          "ema50": 3579.069990596789,
+          "rsi14": 36.63683590894746,
+          "atr14": 4.573919044646544,
+          "ema_separation_atr": 0.4198232057717335
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-20T14:25:00+00:00",
+        "exit_price": 3574.76614,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-20T19:10:00+00:00",
+        "signal_candle_close_utc": "2026-11-20T19:15:00+00:00",
+        "entry_time_utc": "2026-11-20T19:15:00+00:00",
+        "entry": 3519.79337,
+        "stop_loss": 3529.11256,
+        "take_profit": 3501.15499,
+        "risk_distance": 9.319188248912837,
+        "signal_indicators": {
+          "close": 3519.21332,
+          "ema20": 3524.411703651774,
+          "ema50": 3534.944203254181,
+          "rsi14": 46.12074414406253,
+          "atr14": 9.319188248912837,
+          "ema_separation_atr": 1.130194961308526
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-20T19:35:00+00:00",
+        "exit_price": 3529.11256,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-25T04:05:00+00:00",
+        "signal_candle_close_utc": "2026-11-25T04:10:00+00:00",
+        "entry_time_utc": "2026-11-25T04:10:00+00:00",
+        "entry": 3544.79526,
+        "stop_loss": 3549.44234,
+        "take_profit": 3535.50109,
+        "risk_distance": 4.6470843677746,
+        "signal_indicators": {
+          "close": 3544.23207,
+          "ema20": 3551.398381851633,
+          "ema50": 3552.450681896294,
+          "rsi14": 38.547886512839696,
+          "atr14": 4.6470843677746,
+          "ema_separation_atr": 0.22644306868156786
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-11-25T15:40:00+00:00",
+        "exit_price": 3535.50109,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-11-30T23:45:00+00:00",
+        "signal_candle_close_utc": "2026-11-30T23:50:00+00:00",
+        "entry_time_utc": "2026-11-30T23:50:00+00:00",
+        "entry": 3626.75776,
+        "stop_loss": 3629.69988,
+        "take_profit": 3620.87353,
+        "risk_distance": 2.9421162232907037,
+        "signal_indicators": {
+          "close": 3627.08174,
+          "ema20": 3628.88658670683,
+          "ema50": 3629.3512795903316,
+          "rsi14": 45.99463828479615,
+          "atr14": 2.9421162232907037,
+          "ema_separation_atr": 0.15794511441225834
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-12-01T12:25:00+00:00",
+        "exit_price": 3629.69988,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-12-01T16:55:00+00:00",
+        "signal_candle_close_utc": "2026-12-01T17:00:00+00:00",
+        "entry_time_utc": "2026-12-01T17:00:00+00:00",
+        "entry": 3611.01543,
+        "stop_loss": 3616.90978,
+        "take_profit": 3599.22673,
+        "risk_distance": 5.894350294392704,
+        "signal_indicators": {
+          "close": 3610.59239,
+          "ema20": 3610.8732929021317,
+          "ema50": 3625.4891538376914,
+          "rsi14": 47.67963038015012,
+          "atr14": 5.894350294392704,
+          "ema_separation_atr": 2.4796390111839575
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-12-02T08:10:00+00:00",
+        "exit_price": 3616.90978,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-12-07T12:55:00+00:00",
+        "signal_candle_close_utc": "2026-12-07T13:00:00+00:00",
+        "entry_time_utc": "2026-12-07T13:00:00+00:00",
+        "entry": 3757.44329,
+        "stop_loss": 3762.20141,
+        "take_profit": 3747.92706,
+        "risk_distance": 4.758116477740698,
+        "signal_indicators": {
+          "close": 3756.90888,
+          "ema20": 3762.94763949699,
+          "ema50": 3768.907537100563,
+          "rsi14": 37.70577735805269,
+          "atr14": 4.758116477740698,
+          "ema_separation_atr": 1.2525749698339972
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-12-07T19:30:00+00:00",
+        "exit_price": 3762.20141,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-12-08T21:25:00+00:00",
+        "signal_candle_close_utc": "2026-12-08T21:30:00+00:00",
+        "entry_time_utc": "2026-12-08T21:30:00+00:00",
+        "entry": 3758.30403,
+        "stop_loss": 3760.97576,
+        "take_profit": 3752.96058,
+        "risk_distance": 2.67172687473389,
+        "signal_indicators": {
+          "close": 3758.40905,
+          "ema20": 3762.5769522227106,
+          "ema50": 3765.835623866092,
+          "rsi14": 37.19081388634312,
+          "atr14": 2.67172687473389,
+          "ema_separation_atr": 1.2196874142332288
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-12-09T04:35:00+00:00",
+        "exit_price": 3760.97576,
+        "exit_reason": "STOP_LOSS",
+        "gross_result_r": -1.0
+      },
+      {
+        "side": "SELL",
+        "signal_time_utc": "2026-12-10T16:55:00+00:00",
+        "signal_candle_close_utc": "2026-12-10T17:00:00+00:00",
+        "entry_time_utc": "2026-12-10T17:00:00+00:00",
+        "entry": 3736.29102,
+        "stop_loss": 3745.83696,
+        "take_profit": 3717.19914,
+        "risk_distance": 9.54594202104043,
+        "signal_indicators": {
+          "close": 3735.75531,
+          "ema20": 3744.0184759901663,
+          "ema50": 3757.0803398075655,
+          "rsi14": 42.148090156930685,
+          "atr14": 9.54594202104043,
+          "ema_separation_atr": 1.3683158549055943
+        },
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "status": "CLOSED",
+        "exit_time_utc": "2026-12-11T01:30:00+00:00",
+        "exit_price": 3717.19914,
+        "exit_reason": "TAKE_PROFIT",
+        "gross_result_r": 2.0
+      }
+    ],
+    "signals": [
+      {
+        "signal_time_utc": "2026-11-13T13:10:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 4.47,
+          "M15": 4.6,
+          "H1": 49.74
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-13T19:10:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.68,
+          "M15": 0.82,
+          "H1": 15.95
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-13T22:40:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.1,
+          "M15": 0.23,
+          "H1": 30.37
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-16T07:20:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 2.05,
+          "M15": 2.18,
+          "H1": 2.32
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-16T17:40:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 1.76,
+          "M15": 11.9,
+          "H1": 57.03
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-17T10:55:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 4.56,
+          "M15": 9.7,
+          "H1": 24.83
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-18T00:15:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.75,
+          "M15": 10.89,
+          "H1": 56.02
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-18T15:40:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 1.84,
+          "M15": 11.98,
+          "H1": 27.11
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-19T14:25:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 2.55,
+          "M15": 12.69,
+          "H1": 12.82
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-20T12:40:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.71,
+          "M15": 10.84,
+          "H1": 25.98
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-20T19:10:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.71,
+          "M15": 0.84,
+          "H1": 45.98
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-25T04:05:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 2.55,
+          "M15": 7.69,
+          "H1": 22.82
+        }
+      },
+      {
+        "signal_time_utc": "2026-11-30T23:45:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 2.53,
+          "M15": 12.67,
+          "H1": 57.8
+        }
+      },
+      {
+        "signal_time_utc": "2026-12-01T16:55:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.46,
+          "M15": 0.6,
+          "H1": 45.73
+        }
+      },
+      {
+        "signal_time_utc": "2026-12-07T12:55:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.95,
+          "M15": 1.08,
+          "H1": 46.21
+        }
+      },
+      {
+        "signal_time_utc": "2026-12-08T21:25:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 0.36,
+          "M15": 0.5,
+          "H1": 15.63
+        }
+      },
+      {
+        "signal_time_utc": "2026-12-10T16:55:00+00:00",
+        "signal": "SELL",
+        "confirmation": {
+          "M5": "SELL",
+          "M15": "SELL",
+          "H1": "SELL"
+        },
+        "data_age_minutes": {
+          "M5": 4.03,
+          "M15": 14.17,
+          "H1": 29.3
+        }
+      }
+    ],
+    "data_errors": [],
+    "broker_mt5_connected": false,
+    "trading_enabled": false,
+    "automatic_order_execution": false,
+    "real_trading_enabled": false,
+    "first_live_observation_utc": "2026-11-12T21:12:16.817324+00:00",
+    "last_successful_update_utc": "2026-12-12T17:55:44.286695+00:00",
+    "latest_data_age_minutes": {
+      "M5": 0.74,
+      "M15": 10.88,
+      "H1": 56.01
+    }
+  },
+  "summary": {
+    "closed_trades": 17,
+    "wins": 7,
+    "losses": 10,
+    "win_rate_percent": 41.18,
+    "gross_net_result_r": 4.0,
+    "profit_factor": 1.4,
+    "open_trade": null,
+    "cost_sensitivity": {
+      "0.0": {
+        "assumed_cost_r_per_trade": 0.0,
+        "net_result_r": 4.0,
+        "profit_factor": 1.4
+      },
+      "0.05": {
+        "assumed_cost_r_per_trade": 0.05,
+        "net_result_r": 3.15,
+        "profit_factor": 1.3
+      },
+      "0.1": {
+        "assumed_cost_r_per_trade": 0.1,
+        "net_result_r": 2.3,
+        "profit_factor": 1.209
+      },
+      "0.2": {
+        "assumed_cost_r_per_trade": 0.2,
+        "net_result_r": 0.6,
+        "profit_factor": 1.05
+      }
+    }
+  },
+  "broker_mt5_connected": false,
+  "trading_enabled": false,
+  "automatic_order_execution": false,
+  "real_trading_enabled": false
+}

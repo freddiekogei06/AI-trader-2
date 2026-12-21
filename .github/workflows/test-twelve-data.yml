@@ -1,0 +1,85 @@
+name: Test Twelve Data Feed
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-feed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Twelve Data candles
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import requests
+
+          key = os.environ.get("TWELVE_DATA_API_KEY")
+
+          if not key:
+              raise SystemExit(
+                  "ERROR: GitHub API key secret is missing."
+              )
+
+          intervals = ["5min", "15min", "1h"]
+
+          for interval in intervals:
+              print(f"\nTesting XAU/USD at {interval}...")
+
+              try:
+                  response = requests.get(
+                      "https://api.twelvedata.com/time_series",
+                      params={
+                          "symbol": "XAU/USD",
+                          "interval": interval,
+                          "outputsize": 100,
+                          "timezone": "UTC",
+                          "apikey": key,
+                      },
+                      timeout=30,
+                  )
+
+                  data = response.json()
+
+                  if response.status_code != 200:
+                      print(
+                          f"HTTP error: {response.status_code}"
+                      )
+                      continue
+
+                  if data.get("status") == "error":
+                      print(
+                          "API error:",
+                          data.get("message", "Unknown error")
+                      )
+                      continue
+
+                  candles = data.get("values", [])
+
+                  if not candles:
+                      print("No candles returned.")
+                      continue
+
+                  print("Symbol:", data.get("meta", {}).get(
+                      "symbol", "Not provided"
+                  ))
+                  print("Interval:", interval)
+                  print("Candles returned:", len(candles))
+                  print("Newest candle UTC:", candles[0].get(
+                      "datetime", "Unknown"
+                  ))
+                  print("Oldest candle UTC:", candles[-1].get(
+                      "datetime", "Unknown"
+                  ))
+
+                  print("Sample candle:", candles[0])
+
+              except Exception as exc:
+                  print(
+                      f"Request failed: {type(exc).__name__}: {exc}"
+                  )
+
+          print("\nFeed test finished.")
+          PY
