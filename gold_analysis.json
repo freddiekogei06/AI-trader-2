@@ -6,29 +6,39 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-21T18:10:34.190497+00:00",
+  "generated_at_utc": "2026-12-22T00:50:14.469804+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
-      "signal": "SELL",
-      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-21T18:05:00+00:00",
-      "candle_end_time_utc": "2026-12-21T18:10:00+00:00",
-      "age_minutes": 0.57,
-      "candles_used": 99,
-      "close": 3616.54,
-      "ema20": 3622.60378954082,
-      "ema50": 3625.8839046275675,
-      "rsi14": 34.340387241949614,
-      "atr14": 2.736998646984564,
-      "ema_separation_atr": 1.1984,
+      "signal": "WAIT",
+      "signal_reason": "EMA separation is too small relative to ATR.",
+      "latest_time_utc": "2026-12-22T00:45:00+00:00",
+      "candle_end_time_utc": "2026-12-22T00:50:00+00:00",
+      "age_minutes": 0.24,
+      "candles_used": 88,
+      "close": 3614.52,
+      "ema20": 3621.1772021609445,
+      "ema50": 3621.0490461980853,
+      "rsi14": 34.007996364500826,
+      "atr14": 3.007101452544571,
+      "ema_separation_atr": 0.0426,
       "status": "FRESH"
     },
     "M15": {
       "timeframe": "M15",
-      "signal": "WAIT",
-      "signal_reason": "Analysis failed; confirmation unavailable.",
-      "status": "ERROR"
+      "signal": "SELL",
+      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
+      "latest_time_utc": "2026-12-22T00:30:00+00:00",
+      "candle_end_time_utc": "2026-12-22T00:45:00+00:00",
+      "age_minutes": 5.25,
+      "candles_used": 95,
+      "close": 3617.02,
+      "ema20": 3621.1699493815127,
+      "ema50": 3627.0692653355404,
+      "rsi14": 43.71304421335727,
+      "atr14": 5.525011310122657,
+      "ema_separation_atr": 1.0677,
+      "status": "FRESH"
     },
     "H1": {
       "timeframe": "H1",
@@ -39,17 +49,16 @@
   },
   "timeframe_status": {
     "M5": "FRESH",
-    "M15": "ERROR",
+    "M15": "FRESH",
     "H1": "ERROR"
   },
   "errors": {
-    "M15": "Candle history contains a timestamp gap.",
-    "H1": "Insufficient closed candles: 48."
+    "H1": "Insufficient closed candles: 47."
   },
   "multi_timeframe": {
     "signal": "WAIT",
     "status": "INCOMPLETE",
-    "reason": "M15 data is not fresh.",
+    "reason": "H1 data is not fresh.",
     "confirmed_timeframes": []
   }
 }
