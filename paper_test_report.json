@@ -3,7 +3,7 @@
   "feed": "Twelve Data XAU/USD \u2014 EXTERNAL MARKET DATA, NOT BROKER MT5",
   "experimental": true,
   "execution": "SIMULATED ONLY \u2014 NO ORDERS",
-  "generated_at_utc": "2026-12-25T17:33:56.633608+00:00",
+  "generated_at_utc": "2026-12-25T22:10:20.726885+00:00",
   "duration_days": 30,
   "strategy": "SELL only; M5 confirmed by last fully closed M15 and H1",
   "state": {
