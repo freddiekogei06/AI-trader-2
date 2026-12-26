@@ -6,7 +6,7 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-26T06:15:58.961964+00:00",
+  "generated_at_utc": "2026-12-26T13:27:50.478397+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
@@ -33,9 +33,9 @@
     "H1": "STALE"
   },
   "errors": {
-    "M5": "Stale candle: 2126.0 minutes since close.",
-    "M15": "Stale candle: 2116.0 minutes since close.",
-    "H1": "Stale candle: 2116.0 minutes since close."
+    "M5": "Stale candle: 2557.8 minutes since close.",
+    "M15": "Stale candle: 2547.8 minutes since close.",
+    "H1": "Stale candle: 2547.8 minutes since close."
   },
   "multi_timeframe": {
     "signal": "WAIT",
