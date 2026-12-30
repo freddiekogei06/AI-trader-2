@@ -6,39 +6,19 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-30T16:29:05.940591+00:00",
+  "generated_at_utc": "2026-12-30T22:25:36.669833+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
       "signal": "WAIT",
-      "signal_reason": "Trend and RSI conditions do not fully agree.",
-      "latest_time_utc": "2026-12-30T16:20:00+00:00",
-      "candle_end_time_utc": "2026-12-30T16:25:00+00:00",
-      "age_minutes": 4.11,
-      "candles_used": 99,
-      "close": 3522.5,
-      "ema20": 3537.214974848499,
-      "ema50": 3539.9326285590505,
-      "rsi14": 25.91099532051554,
-      "atr14": 4.401221480903498,
-      "ema_separation_atr": 0.6175,
-      "status": "FRESH"
+      "signal_reason": "Data is stale.",
+      "status": "STALE"
     },
     "M15": {
       "timeframe": "M15",
-      "signal": "SELL",
-      "signal_reason": "Bearish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-30T16:00:00+00:00",
-      "candle_end_time_utc": "2026-12-30T16:15:00+00:00",
-      "age_minutes": 14.12,
-      "candles_used": 96,
-      "close": 3526.91,
-      "ema20": 3540.7591815490878,
-      "ema50": 3545.14531131893,
-      "rsi14": 37.95932709937133,
-      "atr14": 7.462105552499743,
-      "ema_separation_atr": 0.5878,
-      "status": "FRESH"
+      "signal": "WAIT",
+      "signal_reason": "Data is stale.",
+      "status": "STALE"
     },
     "H1": {
       "timeframe": "H1",
@@ -48,17 +28,19 @@
     }
   },
   "timeframe_status": {
-    "M5": "FRESH",
-    "M15": "FRESH",
+    "M5": "STALE",
+    "M15": "STALE",
     "H1": "ERROR"
   },
   "errors": {
+    "M5": "Stale candle: 25.6 minutes since close.",
+    "M15": "Stale candle: 25.6 minutes since close.",
     "H1": "Candle history contains a timestamp gap."
   },
   "multi_timeframe": {
     "signal": "WAIT",
     "status": "INCOMPLETE",
-    "reason": "H1 data is not fresh.",
+    "reason": "M5 data is not fresh.",
     "confirmed_timeframes": []
   }
 }
