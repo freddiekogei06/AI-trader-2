@@ -6,67 +6,59 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-31T03:00:28.647955+00:00",
+  "generated_at_utc": "2026-12-31T10:36:58.553427+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
       "signal": "WAIT",
       "signal_reason": "Trend and RSI conditions do not fully agree.",
-      "latest_time_utc": "2026-12-31T02:55:00+00:00",
-      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
-      "age_minutes": 0.48,
-      "candles_used": 88,
-      "close": 3568.6,
-      "ema20": 3539.801161293727,
-      "ema50": 3531.570196498478,
-      "rsi14": 87.00155830878289,
-      "atr14": 5.764990350349491,
-      "ema_separation_atr": 1.4277,
+      "latest_time_utc": "2026-12-31T10:30:00+00:00",
+      "candle_end_time_utc": "2026-12-31T10:35:00+00:00",
+      "age_minutes": 1.98,
+      "candles_used": 99,
+      "close": 3551.17,
+      "ema20": 3560.8145964219034,
+      "ema50": 3562.835911813346,
+      "rsi14": 31.222186074113708,
+      "atr14": 3.5979138348073403,
+      "ema_separation_atr": 0.5618,
       "status": "FRESH"
     },
     "M15": {
       "timeframe": "M15",
       "signal": "WAIT",
-      "signal_reason": "EMA separation is too small relative to ATR.",
-      "latest_time_utc": "2026-12-31T02:45:00+00:00",
-      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
-      "age_minutes": 0.48,
+      "signal_reason": "Trend and RSI conditions do not fully agree.",
+      "latest_time_utc": "2026-12-31T10:15:00+00:00",
+      "candle_end_time_utc": "2026-12-31T10:30:00+00:00",
+      "age_minutes": 6.99,
       "candles_used": 96,
-      "close": 3568.6,
-      "ema20": 3532.0538370859476,
-      "ema50": 3531.493894959267,
-      "rsi14": 78.17021312457624,
-      "atr14": 8.069415439264523,
-      "ema_separation_atr": 0.0694,
+      "close": 3550.94,
+      "ema20": 3562.347762544863,
+      "ema50": 3555.0842068514876,
+      "rsi14": 41.70925803132973,
+      "atr14": 7.134908691238289,
+      "ema_separation_atr": 1.018,
       "status": "FRESH"
     },
     "H1": {
       "timeframe": "H1",
       "signal": "WAIT",
-      "signal_reason": "Trend and RSI conditions do not fully agree.",
-      "latest_time_utc": "2026-12-31T02:00:00+00:00",
-      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
-      "age_minutes": 0.48,
-      "candles_used": 72,
-      "close": 3568.6,
-      "ema20": 3538.142737898931,
-      "ema50": 3556.975688733025,
-      "rsi14": 60.673993848992055,
-      "atr14": 15.790901637579399,
-      "ema_separation_atr": 1.1926,
-      "status": "FRESH"
+      "signal_reason": "Analysis failed; confirmation unavailable.",
+      "status": "ERROR"
     }
   },
   "timeframe_status": {
     "M5": "FRESH",
     "M15": "FRESH",
-    "H1": "FRESH"
+    "H1": "ERROR"
   },
-  "errors": {},
+  "errors": {
+    "H1": "Candle history contains a timestamp gap."
+  },
   "multi_timeframe": {
     "signal": "WAIT",
-    "status": "NOT_CONFIRMED",
-    "reason": "At least one timeframe returned WAIT; full confirmation is incomplete.",
+    "status": "INCOMPLETE",
+    "reason": "H1 data is not fresh.",
     "confirmed_timeframes": []
   }
 }
