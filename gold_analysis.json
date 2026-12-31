@@ -6,41 +6,67 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-30T22:25:36.669833+00:00",
+  "generated_at_utc": "2026-12-31T03:00:28.647955+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
       "signal": "WAIT",
-      "signal_reason": "Data is stale.",
-      "status": "STALE"
+      "signal_reason": "Trend and RSI conditions do not fully agree.",
+      "latest_time_utc": "2026-12-31T02:55:00+00:00",
+      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
+      "age_minutes": 0.48,
+      "candles_used": 88,
+      "close": 3568.6,
+      "ema20": 3539.801161293727,
+      "ema50": 3531.570196498478,
+      "rsi14": 87.00155830878289,
+      "atr14": 5.764990350349491,
+      "ema_separation_atr": 1.4277,
+      "status": "FRESH"
     },
     "M15": {
       "timeframe": "M15",
       "signal": "WAIT",
-      "signal_reason": "Data is stale.",
-      "status": "STALE"
+      "signal_reason": "EMA separation is too small relative to ATR.",
+      "latest_time_utc": "2026-12-31T02:45:00+00:00",
+      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
+      "age_minutes": 0.48,
+      "candles_used": 96,
+      "close": 3568.6,
+      "ema20": 3532.0538370859476,
+      "ema50": 3531.493894959267,
+      "rsi14": 78.17021312457624,
+      "atr14": 8.069415439264523,
+      "ema_separation_atr": 0.0694,
+      "status": "FRESH"
     },
     "H1": {
       "timeframe": "H1",
       "signal": "WAIT",
-      "signal_reason": "Analysis failed; confirmation unavailable.",
-      "status": "ERROR"
+      "signal_reason": "Trend and RSI conditions do not fully agree.",
+      "latest_time_utc": "2026-12-31T02:00:00+00:00",
+      "candle_end_time_utc": "2026-12-31T03:00:00+00:00",
+      "age_minutes": 0.48,
+      "candles_used": 72,
+      "close": 3568.6,
+      "ema20": 3538.142737898931,
+      "ema50": 3556.975688733025,
+      "rsi14": 60.673993848992055,
+      "atr14": 15.790901637579399,
+      "ema_separation_atr": 1.1926,
+      "status": "FRESH"
     }
   },
   "timeframe_status": {
-    "M5": "STALE",
-    "M15": "STALE",
-    "H1": "ERROR"
+    "M5": "FRESH",
+    "M15": "FRESH",
+    "H1": "FRESH"
   },
-  "errors": {
-    "M5": "Stale candle: 25.6 minutes since close.",
-    "M15": "Stale candle: 25.6 minutes since close.",
-    "H1": "Candle history contains a timestamp gap."
-  },
+  "errors": {},
   "multi_timeframe": {
     "signal": "WAIT",
-    "status": "INCOMPLETE",
-    "reason": "M5 data is not fresh.",
+    "status": "NOT_CONFIRMED",
+    "reason": "At least one timeframe returned WAIT; full confirmation is incomplete.",
     "confirmed_timeframes": []
   }
 }
