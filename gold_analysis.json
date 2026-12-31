@@ -6,39 +6,19 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-31T18:11:13.864849+00:00",
+  "generated_at_utc": "2026-12-31T23:44:21.591191+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
-      "signal": "BUY",
-      "signal_reason": "Bullish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-31T18:05:00+00:00",
-      "candle_end_time_utc": "2026-12-31T18:10:00+00:00",
-      "age_minutes": 1.23,
-      "candles_used": 99,
-      "close": 3582.14,
-      "ema20": 3576.3901228371587,
-      "ema50": 3574.6200995827676,
-      "rsi14": 60.115723512922614,
-      "atr14": 4.390735108903584,
-      "ema_separation_atr": 0.4031,
-      "status": "FRESH"
+      "signal": "WAIT",
+      "signal_reason": "Data is stale.",
+      "status": "STALE"
     },
     "M15": {
       "timeframe": "M15",
-      "signal": "BUY",
-      "signal_reason": "Bullish EMA alignment and RSI filter passed.",
-      "latest_time_utc": "2026-12-31T17:45:00+00:00",
-      "candle_end_time_utc": "2026-12-31T18:00:00+00:00",
-      "age_minutes": 11.24,
-      "candles_used": 96,
-      "close": 3575.85,
-      "ema20": 3573.2366293194723,
-      "ema50": 3565.6385075164535,
-      "rsi14": 55.60847866225406,
-      "atr14": 8.003788312661392,
-      "ema_separation_atr": 0.9493,
-      "status": "FRESH"
+      "signal": "WAIT",
+      "signal_reason": "Data is stale.",
+      "status": "STALE"
     },
     "H1": {
       "timeframe": "H1",
@@ -48,17 +28,19 @@
     }
   },
   "timeframe_status": {
-    "M5": "FRESH",
-    "M15": "FRESH",
+    "M5": "STALE",
+    "M15": "STALE",
     "H1": "ERROR"
   },
   "errors": {
+    "M5": "Stale candle: 104.4 minutes since close.",
+    "M15": "Stale candle: 104.4 minutes since close.",
     "H1": "Candle history contains a timestamp gap."
   },
   "multi_timeframe": {
     "signal": "WAIT",
     "status": "INCOMPLETE",
-    "reason": "H1 data is not fresh.",
+    "reason": "M5 data is not fresh.",
     "confirmed_timeframes": []
   }
 }
