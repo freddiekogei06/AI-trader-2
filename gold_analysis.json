@@ -6,7 +6,7 @@
   "trading_enabled": false,
   "automatic_order_execution": false,
   "experimental": true,
-  "generated_at_utc": "2026-12-31T23:44:21.591191+00:00",
+  "generated_at_utc": "2027-01-01T04:06:56.320765+00:00",
   "timeframes": {
     "M5": {
       "timeframe": "M5",
@@ -23,19 +23,19 @@
     "H1": {
       "timeframe": "H1",
       "signal": "WAIT",
-      "signal_reason": "Analysis failed; confirmation unavailable.",
-      "status": "ERROR"
+      "signal_reason": "Data is stale.",
+      "status": "STALE"
     }
   },
   "timeframe_status": {
     "M5": "STALE",
     "M15": "STALE",
-    "H1": "ERROR"
+    "H1": "STALE"
   },
   "errors": {
-    "M5": "Stale candle: 104.4 minutes since close.",
-    "M15": "Stale candle: 104.4 minutes since close.",
-    "H1": "Candle history contains a timestamp gap."
+    "M5": "Stale candle: 366.9 minutes since close.",
+    "M15": "Stale candle: 367.0 minutes since close.",
+    "H1": "Stale candle: 427.0 minutes since close."
   },
   "multi_timeframe": {
     "signal": "WAIT",
